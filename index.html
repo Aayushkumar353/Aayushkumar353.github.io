@@ -9,7 +9,8 @@
   4. Live at https://YOURUSERNAME.github.io in about a minute
 
   VIDEOS: put your .mp4 files in a folder called clips next to this file, then write their names in the SITE block
-          (reel: for the showreel, src: for each clip). GitHub's upload page takes files up to 25 MB each,
+          (src: for each clip). The opening plays the main demo of each system in the background, one after another,
+          so you don't need a separate showreel. GitHub's upload page takes files up to 25 MB each,
           so keep clips short (10 to 30 seconds, 720p is plenty).
   EDIT: change the SITE block in the script at the bottom, plus <title> and description below.
   COLOURS: red and black ("crimson") is the default. Set theme in the SITE block (crimson, cobalt, amber, violet, mint or rose).
@@ -27,17 +28,17 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M26 4h14L28 60H14z' fill='%23e11d26'/%3E%3Cpath d='M46 4h6L40 60h-6z' fill='%23e11d26'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,800;0,900;1,800&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,800;0,900;1,800;1,900&family=Barlow:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ---------- Colour themes. Each one is a full set of colours; the SITE block picks one. ---------- */
 :root{
-  --gap:1rem;       /* space around the side panel and the top bar */
-  --bar-h:56px;     /* height of the top bar */
-  --tl-h:76px;      /* height of the systems line in Work */
-  --side-w:290px;   /* width of the side panel */
+  --nav-h:68px;     /* height of the top bar */
   --r:18px;         /* corner radius of the big cards */
+  --wrap:1320px;    /* widest the content gets */
+  --pad:clamp(1rem,4vw,3rem);   /* space at the left and right edges */
   --display:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;
   --body:Barlow,"Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace;
   /* crimson (default): red on black */
   --bg:#0a0708;--surface:#140e0f;--line:#2b1d1f;--line2:#4a2d31;
   --text:#f7f4f4;--mute:#a89e9f;
@@ -52,7 +53,7 @@
 
 /* ---------- Base ---------- */
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar-h) + 2*var(--gap));background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 1rem);background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%}
 body{font:400 .9375rem/1.6 var(--body);color:var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 ul,ol{list-style:none}
@@ -62,10 +63,11 @@ video{display:block}
 :focus-visible{outline:2px solid var(--hi);outline-offset:3px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:-999px;top:0}
-.skip:focus{left:1rem;top:1rem;z-index:30;background:var(--accent);color:var(--on);padding:.6rem 1rem;font-weight:700}
+.skip:focus{left:1rem;top:1rem;z-index:40;background:var(--accent);color:var(--on);padding:.6rem 1rem;font-weight:700}
 .caps{font:600 .72rem/1.2 var(--body);letter-spacing:.14em;text-transform:uppercase}
 h1,h2,h3{font-family:var(--display);font-weight:800;font-synthesis-weight:none;text-transform:uppercase;line-height:.92}
-.notice{background:var(--accent);color:var(--on);text-align:center;padding:.5rem 1rem;font-weight:600;font-size:.8rem}
+.notice{position:relative;z-index:25;background:var(--accent);color:var(--on);text-align:center;padding:.5rem 1rem;font-weight:600;font-size:.8rem}
+.wrap{width:100%;max-width:calc(var(--wrap) + 2*var(--pad));margin-inline:auto;padding-inline:var(--pad)}
 
 /* One card look for every panel on the page: dark surface, thin border, round corners, a faint tint of the accent at the top. */
 .card{background:var(--surface);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 5%,var(--surface)),var(--surface) 9rem);border:1px solid var(--line);border-radius:var(--r)}
@@ -75,130 +77,90 @@ h1,h2,h3{font-family:var(--display);font-weight:800;font-synthesis-weight:none;t
 .tlink::after,footer.site a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;pointer-events:none;transition:transform .25s ease-out}
 .tlink:hover::after,.tlink:focus-visible::after,footer.site a:hover::after,footer.site a:focus-visible::after{transform:scaleX(1);transition-duration:.4s;transition-timing-function:cubic-bezier(.22,1,.36,1)}
 
-/* ---------- Page frame: side panel on the left, everything else on the right, full width ---------- */
-.shell{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);gap:var(--gap);width:100%;max-width:2000px;margin-inline:auto;padding-inline:var(--gap)}   /* full width, but stops growing past 2000px so huge monitors don't stretch everything */
-.main{min-width:0;padding-bottom:2rem}
+/* ---------- Scroll progress: a thin red line across the very top that fills as you scroll ---------- */
+.prog{position:fixed;left:0;top:0;z-index:31;width:100%;height:2px;background:linear-gradient(90deg,var(--accent),var(--hi));transform:scaleX(var(--sp,0));transform-origin:left;box-shadow:0 0 10px var(--glow);pointer-events:none}
 
-/* ---------- Side panel, like Sufi's: who you are and three facts at the top, then the menu (it scrolls on its own
-   if it gets taller than the screen), then a small note at the bottom. The panel stays put while the page scrolls. ---------- */
-.side{position:sticky;top:var(--gap);align-self:start;display:flex;flex-direction:column;height:calc(100vh - 2*var(--gap));height:calc(100dvh - 2*var(--gap));margin-top:var(--gap);overflow:hidden}
-.side-top{display:grid;gap:1.1rem;padding:1.2rem 1.2rem 1.1rem;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:.9rem;min-width:0;color:var(--text);text-decoration:none}
-.logo{display:grid;place-items:center;flex:none;width:58px;height:58px;overflow:hidden;border-radius:16px;background:var(--bg);border:1px solid var(--line2);transition:border-color .2s}
-.logo svg{width:28px;height:28px}
+/* ---------- Top bar: your name on the left, the sections as pills in the middle, Hire me on the right.
+   See-through over the opening video, solid once you scroll. ---------- */
+.nav{position:fixed;inset:0 0 auto;z-index:30;border-bottom:1px solid transparent;transition:background .3s,border-color .3s}
+.nav::before{content:"";position:absolute;inset:0 0 -40%;z-index:-1;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none;transition:opacity .3s}
+.scrolled .nav{background:color-mix(in srgb,var(--bg) 84%,transparent);border-color:var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.scrolled .nav::before{opacity:0}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:var(--nav-h)}
+.brand{display:flex;align-items:center;gap:.7rem;min-width:0;color:var(--text);text-decoration:none}
+.logo{display:grid;place-items:center;flex:none;width:38px;height:38px;overflow:hidden;border-radius:11px;background:var(--bg);border:1px solid var(--line2);transition:border-color .2s}
+.logo svg{width:20px;height:20px}
 .logo img{width:100%;height:100%;object-fit:cover}
 .brand:hover .logo,.brand:focus-visible .logo{border-color:var(--accent)}
-.who{display:flex;flex-direction:column;min-width:0}
-.who b{padding:.04em 0;overflow:hidden;font:900 1.65rem/.95 var(--display);letter-spacing:.02em;text-transform:uppercase;text-overflow:ellipsis;white-space:nowrap}
-.who small{margin-top:.3rem;color:var(--mute);font:500 .82rem/1.35 var(--body)}
-.facts,.kv{display:grid;gap:.45rem}
-.facts div,.kv div{display:flex;align-items:center;justify-content:space-between;gap:.5rem .9rem;min-height:2.6rem;padding:.45rem .8rem;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.22)}
-.facts dt,.kv dt{flex:none;color:var(--mute);font-size:.82rem}
-.facts dd,.kv dd{display:flex;align-items:center;gap:.5rem;min-width:0;margin-left:auto;font-weight:600;font-size:.84rem;text-align:right}
-.dot{width:.5rem;height:.5rem;flex:none;border-radius:50%;background:var(--accent);box-shadow:0 0 0 .22rem color-mix(in srgb,var(--accent) 28%,transparent)}
-.off .dot{background:var(--mute);box-shadow:none}
-.snav{flex:1;min-height:0;overflow:auto;padding:.9rem 1.2rem;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
-.snav ul{display:grid;gap:.3rem}
-.snav a,.snav button{position:relative;display:flex;align-items:center;gap:.8rem;width:100%;padding:.68rem .8rem;border:1px solid transparent;border-radius:12px;color:var(--mute);font-weight:500;font-size:.92rem;text-align:left;text-decoration:none;transition:color .2s,background .2s,border-color .2s}
-.snav svg{width:18px;height:18px}
-.snav span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.snav small{flex:none;display:grid;place-items:center;min-width:2rem;height:1.6rem;padding:0 .45rem;border:1px solid var(--line);border-radius:99px;font:600 .7rem/1 var(--body)}
-.snav small svg{width:10px;height:10px}
-.snav a:hover,.snav button:hover{color:var(--text);background:rgba(255,255,255,.035)}
-.snav [aria-current]{color:var(--text);background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
-.snav [aria-current]::before{content:"";position:absolute;left:-.73rem;top:24%;bottom:24%;width:3px;border-radius:3px;background:var(--accent)}
-.snav [aria-current] svg{color:var(--hi)}
-.snav [aria-pressed=true] small{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--hi)}
-/* Work in the side menu: one item ("Systems") with the number of systems. While you're in the Work section it opens
-   into a list of your systems with a line down the left: the red part grows as you scroll, passed systems get a filled dot,
-   the one you're on glows. Outside Work it folds shut again. */
-.snav .chev{width:12px;height:12px;color:var(--mute);transition:transform .3s}
-.wgrp.open .chev{transform:rotate(180deg)}
-.subwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.22,1,.36,1)}
-.wgrp.open .subwrap{grid-template-rows:1fr}
-.subwrap>div{min-height:0;overflow:hidden}
-.snav .sub{--ih:2.35rem;--x:calc(.8rem + 9px);position:relative;gap:0;padding:.35rem 0 .3rem;visibility:hidden;transition:visibility 0s .4s}
-.wgrp.open .sub{visibility:visible;transition-delay:0s}
-.sub::before,.sub::after{content:"";position:absolute;left:calc(var(--x) - 1px);top:calc(.35rem + var(--ih)/2);width:2px;border-radius:2px}
-.sub::before{bottom:calc(.3rem + var(--ih)/2);background:var(--line2)}
-.sub::after{height:calc((100% - .65rem - var(--ih))*var(--wp,0));background:linear-gradient(var(--accent),var(--hi));box-shadow:0 0 10px var(--glow)}
-.snav .sub a{gap:.85rem;height:var(--ih);padding:0 .6rem 0 calc(var(--x) - 5px);border:0;border-radius:9px;font-size:.86rem}
-.snav .sub a:hover{background:rgba(255,255,255,.03)}
-.snav .sub a[aria-current]{background:none;color:var(--text);font-weight:600}
-.snav .sub a[aria-current]::before{display:none}
-.sdot{position:relative;z-index:1;flex:none;width:10px;height:10px;border:2px solid var(--line2);border-radius:50%;background:var(--surface);transition:background .25s,border-color .25s,box-shadow .25s}
-.sub .done .sdot{background:var(--accent);border-color:var(--accent)}
-.sub .cur .sdot{background:var(--hi);border-color:var(--hi);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 28%,transparent),0 0 14px var(--glow)}
-.grp{padding:1rem .8rem .35rem;color:var(--mute);font:700 .68rem/1.2 var(--body);letter-spacing:.16em;text-transform:uppercase;opacity:.8}
-.snav hr{margin:.7rem .2rem;border:0;border-top:1px solid var(--line)}
-.side-foot{padding:1rem 1.2rem 1.1rem;border-top:1px solid var(--line);color:var(--mute);font-size:.76rem;line-height:1.5}
-
-/* ---------- Top bar: where you are on the page and the two main buttons. Sticks to the top. ---------- */
-.top{position:sticky;top:0;z-index:20;padding-top:var(--gap)}
-.top::before{content:"";position:absolute;inset:0 0 auto;height:calc(var(--gap) + var(--bar-h)/2);z-index:-1;background:linear-gradient(var(--bg) 60%,transparent);opacity:0;transition:opacity .25s;pointer-events:none}
-.scrolled .top::before{opacity:1}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:var(--bar-h);padding:0 .55rem 0 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--surface);background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.crumb{display:flex;align-items:center;min-width:0;color:var(--mute);font-size:.85rem}
-.path{display:flex;gap:.6rem;min-width:0;white-space:nowrap}
-.path i{font-style:normal;opacity:.5}
-.path b{overflow:hidden;color:var(--text);font-weight:600;text-overflow:ellipsis}
-.mbrand{display:none;align-items:center;gap:.6rem;color:var(--text);text-decoration:none}
-.mbrand svg{width:20px;height:20px}
-.mbrand b{font:900 1.35rem/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.who{display:flex;flex-direction:column;min-width:0;line-height:1}
+.who b{font:900 1.45rem/.95 var(--display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.who small{margin-top:.2rem;color:var(--mute);font:500 .72rem/1.2 var(--body);white-space:nowrap}
+.links{display:flex;gap:.2rem;padding:.3rem;border:1px solid var(--line);border-radius:99px;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.links a{padding:.45rem 1rem;border-radius:99px;color:var(--mute);font-weight:600;font-size:.84rem;text-decoration:none;transition:color .2s,background .2s}
+.links a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.links a[aria-current]{background:var(--accent);color:var(--on)}
 .tbtns{display:flex;gap:.5rem}
-.tb{display:inline-flex;align-items:center;gap:.55rem;height:2.4rem;padding:0 .95rem;border:1px solid var(--line2);border-radius:10px;font-weight:600;font-size:.85rem;white-space:nowrap;text-decoration:none;transition:border-color .2s,filter .2s}
+.tb{display:inline-flex;align-items:center;gap:.55rem;height:2.4rem;padding:0 1rem;border:1px solid var(--line2);border-radius:10px;font-weight:600;font-size:.85rem;white-space:nowrap;text-decoration:none;transition:border-color .2s,filter .2s}
 .tb svg{width:10px;height:10px}
 .tb:hover,.tb:focus-visible{border-color:var(--accent)}
 .tb.go{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .tb.go:hover{filter:brightness(1.12)}
+.tb.wk{display:none}
 
-/* ---------- Opening, all centred: an "Open for commissions" pill, "Hi, I'm ...", one line, two buttons,
-   then the showreel under them with a small "Showreel" heading. ---------- */
-.hero{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;margin-top:var(--gap);padding:clamp(1.3rem,4vh,2.6rem) clamp(1rem,2.6vw,2.2rem) clamp(1rem,2.2vw,1.8rem);text-align:center}
-.hero::before{content:"";position:absolute;z-index:-1;left:50%;top:-12%;width:80%;aspect-ratio:2;transform:translateX(-50%);background:radial-gradient(closest-side,var(--glow),transparent);opacity:.65;pointer-events:none}
-/* the thin red curved lines behind the opening (drawn once by waves() in the script); they fade out behind your name */
-.waves{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;opacity:.55;-webkit-mask-image:radial-gradient(ellipse 46% 34% at 50% 30%,transparent 30%,#000 100%);mask-image:radial-gradient(ellipse 46% 34% at 50% 30%,transparent 30%,#000 100%)}
+/* ---------- Opening: your clips play one after another behind your name, muted, with a dark fade so the text reads.
+   Bottom right: which system is showing, and one tick per clip (click a tick to jump to it). ---------- */
+.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh;min-height:100svh;padding:calc(var(--nav-h) + 3rem) 0 clamp(1.6rem,4vh,2.8rem);overflow:hidden}
+.hbg{position:absolute;inset:0;z-index:-2;background:var(--bg)}
+.hbg::before{content:"";position:absolute;left:50%;top:-10%;width:90%;aspect-ratio:2;transform:translateX(-50%);background:radial-gradient(closest-side,var(--glow),transparent);opacity:.7}
+.waves{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
 .waves path{fill:none;stroke:var(--accent);stroke-width:1;vector-effect:non-scaling-stroke}
-.open-pill{display:inline-flex;align-items:center;gap:.6rem;padding:.45rem .95rem;border:1px solid var(--line2);border-radius:99px;background:rgba(0,0,0,.25);color:var(--text);font-weight:600;font-size:.86rem}
-.reel-wrap{width:min(100%,840px);margin-top:clamp(1.6rem,4vh,2.6rem)}   /* as wide as the panel, up to 840px */
-.reel-head{display:flex;flex-direction:column;align-items:center;gap:.45rem;margin-bottom:1rem}
-.reel-head h2{display:flex;align-items:center;gap:.8rem;margin:0;font:900 clamp(2.4rem,3.8vw,3.8rem)/.9 var(--display);letter-spacing:.01em}
-.reel-head .pi{display:grid;place-items:center;flex:none;width:.78em;height:.78em;border-radius:50%;background:var(--accent);color:var(--on);box-shadow:0 8px 26px -8px var(--glow)}
-.reel-head .pi svg{width:.24em;height:.28em;margin-left:.04em}
-.reel-head p{color:var(--hi);font:700 .76rem/1.2 var(--body);letter-spacing:.18em;text-transform:uppercase}
-.reel{border-radius:16px;box-shadow:0 30px 90px -40px var(--glow)}
-.reel-cap{margin-top:.7rem;color:var(--mute);font-size:.85rem;line-height:1.4}
-.reel-cap i{font-style:normal;opacity:.5}
-.reel-cap b{color:var(--hi);font-weight:600}
-.reel-cap a{display:inline-flex;align-items:center;gap:.35rem;color:var(--text);font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
-.reel-cap a svg{width:10px;height:10px;color:var(--hi)}
-.reel-cap a:hover{color:var(--hi)}
-.hello{margin-top:clamp(1rem,2.4vh,1.4rem);font:900 clamp(2.9rem,4.8vw,5.8rem)/.9 var(--display);letter-spacing:-.003em;text-wrap:balance}
-.hello em{padding-right:.04em;color:var(--accent);background:linear-gradient(90deg,var(--accent),var(--hi));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-style:normal}   /* starred words: a red gradient */
-.hero-intro{max-width:66ch;margin-top:clamp(.7rem,1.8vh,1rem);color:var(--mute);font-size:1.05rem;line-height:1.55}
-.actions{display:flex;align-items:center;justify-content:center;gap:.7rem 1rem;flex-wrap:wrap;margin-top:clamp(1rem,2.2vh,1.4rem)}
-.status{display:flex;align-items:center;gap:.7rem;color:var(--text)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-top:var(--gap)}
-.stat{padding:1.15rem 1.3rem}
-.stat b{display:block;font:900 clamp(2.2rem,3vw,3rem)/.95 var(--display);text-transform:uppercase}
-.stat span{display:block;margin-top:.45rem;color:var(--mute);font-size:.85rem;line-height:1.4}
-
-/* "Scroll to see my work": a dark fade fixed to the bottom of the screen, over the page, with a bobbing arrow.
-   Only there while you're at the very top; it fades away as soon as you scroll. Click it to jump to Work. */
-.cue{position:fixed;z-index:15;left:max(calc(2*var(--gap) + var(--side-w)),calc(50vw - 1000px + 2*var(--gap) + var(--side-w)));right:max(var(--gap),calc(50vw - 1000px + var(--gap)));bottom:0;display:flex;align-items:flex-end;justify-content:center;height:9.5rem;padding-bottom:1.1rem;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg) 82%,transparent) 55%,var(--bg));pointer-events:none;transition:opacity .35s,transform .35s}
-.cue.gone{opacity:0;transform:translateY(1rem);visibility:hidden;transition:opacity .35s,transform .35s,visibility 0s .35s}
-.cue a{display:flex;flex-direction:column;align-items:center;gap:.6rem;color:var(--text);font:700 .74rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;pointer-events:auto}
-.cue-ar{display:grid;place-items:center;width:2.7rem;height:2.7rem;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:var(--hi);box-shadow:0 10px 30px -10px var(--glow);transition:background .2s,color .2s}
-.cue-ar svg{width:13px;height:13px}
-.cue a:hover .cue-ar,.cue a:focus-visible .cue-ar{background:var(--accent);color:var(--on)}
-@media(prefers-reduced-motion:no-preference){.cue-ar{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(6px)}}}
+/* mouse movement: the whole background slides a little toward the pointer, the text a little the other way (set in the script) */
+.hpar{position:absolute;inset:-4%;transform:translate3d(var(--mx,0px),var(--my,0px),0);will-change:transform}
+.hin{transform:translate3d(calc(var(--mx,0px)*-.28),calc(var(--my,0px)*-.28),0)}
+.hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1.1s ease,transform 8s linear}
+.hv.on{opacity:1;transform:scale(1)}
+.hshade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 88%,transparent) 26%,color-mix(in srgb,var(--bg) 45%,transparent) 55%,color-mix(in srgb,var(--bg) 20%,transparent) 100%),
+  linear-gradient(0deg,var(--bg) 0%,transparent 38%),
+  linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%)}
+.hin{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:2rem}
+.hcopy{max-width:46rem}
+.hname{display:flex;flex-direction:column;margin-top:.8rem;line-height:.84}
+.hname span{font:900 clamp(4.2rem,10vw,9rem)/.84 var(--display);letter-spacing:-.005em}
+.hname em{padding-right:.06em;margin-top:.04em;font:900 italic clamp(2.6rem,6vw,5.6rem)/.9 var(--display);color:var(--accent);background:linear-gradient(90deg,var(--accent),var(--hi));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hchips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.2rem}
+.hchips li{padding:.3rem .75rem;border:1px solid var(--line2);border-radius:99px;background:rgba(0,0,0,.35);color:var(--text);font:600 .78rem/1.3 var(--body)}
+.hchips li:first-child{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.hchips li+li::before{content:"+ ";opacity:.6}
+.hero-intro{max-width:52ch;margin-top:1rem;color:color-mix(in srgb,var(--text) 78%,var(--mute));font-size:1.06rem;line-height:1.6}
+.actions{display:flex;align-items:center;gap:.7rem 1rem;flex-wrap:wrap;margin-top:1.4rem}
+.hfacts{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;margin-top:1.8rem;padding-top:1.1rem;border-top:1px solid color-mix(in srgb,var(--line2) 70%,transparent)}
+.hfacts li{display:flex;align-items:center;gap:.55rem;color:var(--mute);font-size:.86rem}
+.hfacts b{color:var(--text);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:1rem 2.4rem;margin-top:1.8rem;padding-top:1.1rem;border-top:1px solid color-mix(in srgb,var(--line2) 70%,transparent)}
+.stats b{display:block;font:900 clamp(2rem,3vw,2.8rem)/.95 var(--display);text-transform:uppercase}
+.stats span{display:block;margin-top:.3rem;color:var(--mute);font-size:.8rem}
+.dot{width:.5rem;height:.5rem;flex:none;border-radius:50%;background:var(--accent);box-shadow:0 0 0 .22rem color-mix(in srgb,var(--accent) 28%,transparent)}
+.off .dot{background:var(--mute);box-shadow:none}
+.now{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem;max-width:20rem;text-align:right}
+.now small{color:var(--hi);font:700 .66rem/1.2 var(--body);letter-spacing:.18em;text-transform:uppercase}
+.now b{font:800 1.5rem/1 var(--display);text-transform:uppercase}
+.now .tlink{padding:.3rem 0}
+.ticks{display:flex;gap:.35rem;margin-top:.5rem}
+.ticks button{position:relative;width:2.4rem;height:16px}
+.ticks button::before,.ticks button::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:3px}
+.ticks button::before{background:rgba(255,255,255,.22)}
+.ticks button::after{background:var(--accent);transform:scaleX(0);transform-origin:left}
+.ticks .cur::after{transform:scaleX(var(--t,0))}
+.ticks button:hover::before{background:rgba(255,255,255,.45)}
+.novid .now{display:none}
 
 /* ---------- Buttons, small links, chips ---------- */
 .btn{display:inline-flex;align-items:center;gap:1.4rem;padding:1rem 1.3rem;border:1px solid var(--accent);border-radius:12px;background:var(--accent);color:var(--on);font:700 .82rem/1 var(--body);letter-spacing:.09em;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 36px -14px var(--glow);transition:transform .15s,filter .15s,border-color .15s}
 .btn svg{width:12px;height:12px}
 .btn:hover{filter:brightness(1.1);transform:translateY(-2px)}
 .btn:active{transform:translateY(1px)}
-.btn.ghost{background:none;border-color:var(--line2);color:var(--text);box-shadow:none}
+.btn.ghost{background:rgba(0,0,0,.3);border-color:var(--line2);color:var(--text);box-shadow:none}
 .btn.ghost svg{color:var(--accent)}
 .btn.ghost:hover{border-color:var(--accent);filter:none}
 .tlink{display:inline-flex;align-items:center;gap:.55rem;padding:.45rem 0;font:700 .74rem/1.2 var(--body);letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
@@ -207,89 +169,244 @@ h1,h2,h3{font-family:var(--display);font-weight:800;font-synthesis-weight:none;t
 .tags li{padding:.24rem .7rem;border:1px solid var(--line2);border-radius:.9rem;font-size:.78rem;line-height:1.5}
 
 /* ---------- Sections: small red label, big heading, at most one short line under it ---------- */
-.sec{margin-top:clamp(3rem,7vw,4.6rem)}
-.shead{margin-bottom:1.3rem}
+.sec{margin-top:clamp(4rem,9vw,6.5rem)}
+.shead{margin-bottom:1.6rem}
 .eyebrow{color:var(--hi);font:700 .7rem/1.2 var(--body);letter-spacing:.16em;text-transform:uppercase}
-h2{margin-top:.55rem;font-size:clamp(2.2rem,2.2vw + 1.3rem,3.2rem)}
+h2{margin-top:.55rem;font-size:clamp(2.4rem,2.4vw + 1.4rem,3.6rem)}
 h2 em{color:var(--accent);font-style:italic}
 .lede{max-width:56ch;margin-top:.6rem;color:var(--mute)}
 .lede b{color:var(--text);font-weight:600}
 
 /* ---------- Work ----------
-   The systems line sticks right under the top bar while you're in this section: one circle per system, its name, and its clip count.
-   The line between two circles fills as you scroll through a system; circles you've passed stay filled and the current one glows.
-   Under it, one section per system (like Sufi's work page): heading, a big "main demo" card with the clip on the left and the
-   text on the right, then the system's other clips as a row of cards. Click any clip to watch it big with sound. */
-.tlband{position:sticky;top:calc(var(--gap) + var(--bar-h));z-index:10;container-type:inline-size;background:var(--bg);border-block:1px solid var(--line)}
-.tl{display:flex;align-items:center;max-width:1180px;height:var(--tl-h);margin-inline:auto;padding-inline:clamp(.75rem,2vw,2rem)}
-.tl li{display:flex;align-items:center;min-width:0}
-.tl li:not(:last-child){flex:1 1 auto}
-.tl li:not(:last-child)::after{content:"";flex:1;min-width:1.2rem;height:2px;margin-inline:clamp(.8rem,2vw,1.6rem);border-radius:2px;background:linear-gradient(90deg,var(--accent) calc(var(--p,0)*100%),var(--line2) 0)}
-.tl a{display:flex;align-items:center;gap:.9rem;min-width:0;padding:.4rem 0;text-decoration:none}
-.node{flex:none;width:22px;height:22px;border:2px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:50%;transition:background .25s,border-color .25s,box-shadow .25s}
-.tl .done .node{background:color-mix(in srgb,var(--accent) 70%,var(--bg));border-color:transparent}
-.tl .cur .node{background:var(--hi);border-color:var(--hi);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 26%,transparent),0 0 24px var(--glow)}
-.txt{display:grid;min-width:0}
-.tl b{max-width:15rem;overflow:hidden;color:var(--mute);font:700 1.05rem/1.25 var(--body);text-overflow:ellipsis;white-space:nowrap;transition:color .25s}
-.tl small{color:var(--mute);font-size:.8rem;line-height:1.3;opacity:.7}
-.tl a:hover b,.tl .cur b{color:var(--text)}
-.tl .cur small{color:var(--hi);opacity:1}
-.tl.many li:not(.cur) .txt{display:none}   /* more than five systems: only the current one keeps its name, the others are just circles */
-@container (max-width:900px){.tl li:not(.cur) .txt{display:none}}   /* row too narrow for every name (tablets, small laptops, phones): same thing */
-@container (max-width:420px){.tl li:not(:last-child)::after{min-width:.6rem;margin-inline:.5rem}.tl b{font-size:.95rem}.tl a{gap:.6rem}}   /* small phones: tighter, so the current name fits */
+   Left: "Systems that I made" stays pinned while you scroll, with a 01 —— 04 counter and the list of systems.
+   Right: one block per system: its main demo playing (muted until you press Sound), then its name, line and tags.
+   Its other clips, if any, sit under it two to a row. Click any clip, or Watch project, to watch it big with sound. */
+.work{display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1.6fr);gap:clamp(2rem,5vw,5rem);align-items:start}
+.wside{position:sticky;top:calc(var(--nav-h) + 2rem)}
+.wside h2{font-size:clamp(3rem,5.4vw,5.4rem);line-height:.86}
+.wside h2 em{display:block}
+.wside .lede{margin-top:1.1rem}
+.wcount{display:flex;align-items:center;gap:1rem;margin-top:1.6rem;color:var(--mute);font:700 .82rem/1 var(--body);letter-spacing:.08em}
+.wcount b{color:var(--text);font-weight:700;min-width:1.4rem}
+.wcount i{position:relative;flex:1;max-width:9rem;height:2px;border-radius:2px;background:var(--line2);overflow:hidden}
+.wcount i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--accent),var(--hi));transform:scaleX(var(--wp,0));transform-origin:left;transition:transform .2s linear}
+.wlist{display:grid;gap:.1rem;margin-top:1.4rem}
+.wlist a{display:flex;align-items:center;gap:.8rem;padding:.42rem 0;color:var(--mute);font-weight:500;font-size:.9rem;text-decoration:none;transition:color .2s}
+.wlist a span{flex:none;width:1.6rem;font:600 .72rem/1 var(--body);letter-spacing:.08em;opacity:.7}
+.wlist a:hover,.wlist .cur a{color:var(--text)}
+.wlist .cur a span{color:var(--hi);opacity:1}
+.wlist a::after{content:"";height:1px;flex:0 0 0;background:var(--accent);transition:flex-basis .35s cubic-bezier(.22,1,.36,1)}
+.wlist .cur a::after{flex-basis:1.6rem}
+.wside .tlink{margin-top:1.2rem}
 
-.sys{padding-top:clamp(1.8rem,3.4vw,2.6rem);scroll-margin-top:var(--tl-h)}
-.sys+.sys{margin-top:clamp(1.6rem,3.4vw,2.6rem);border-top:1px solid var(--line)}
-.sys-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;flex-wrap:wrap;margin-bottom:1.2rem}
-.sys-head>div{display:flex;align-items:center;gap:1.1rem;min-width:0}
-.sys-ic{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:16px;background:var(--accent);color:var(--on);font:900 1.5rem/1 var(--display);box-shadow:0 14px 34px -12px var(--glow)}
-.sys-ic svg{width:28px;height:28px}
-.sys-head h3{margin-top:.3rem;font-size:clamp(2rem,2.8vw,2.8rem);line-height:.94;overflow-wrap:anywhere}
-.sys-head .blurb{max-width:60ch;margin-top:.4rem}
+.syslist{display:grid;gap:clamp(4rem,11vh,7rem)}
+.sys{scroll-margin-top:calc(var(--nav-h) + 1.5rem)}
+.sys>.media{border-radius:var(--r);transition:transform .6s cubic-bezier(.22,1,.36,1),border-color .35s,box-shadow .35s}
+.sys.on>.media{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 34px 90px -50px var(--glow)}
+.sys-body{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.2rem 1.2rem;margin-top:1.3rem}
+.sys-n{padding-top:.25rem;color:var(--mute);font:600 .78rem/1 var(--body);letter-spacing:.08em}
+.sys-body h3{margin-top:.4rem;font-size:clamp(2rem,3vw,2.9rem);line-height:.94;overflow-wrap:anywhere}
+.sys-body .blurb{max-width:62ch;margin-top:.55rem}
+.sys-body .tags{margin-top:.9rem}
+.sys-go{display:grid;place-items:center;width:2.6rem;height:2.6rem;border:1px solid var(--line2);border-radius:50%;color:var(--hi);transition:background .2s,border-color .2s,color .2s}
+.sys-go svg{width:12px;height:12px}
+.sys-go:hover,.sys-go:focus-visible{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .blurb{color:var(--mute);font-size:.94rem}
-.count{flex:none;padding:.32rem .85rem;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);border-radius:99px;color:var(--hi);font:600 .8rem/1.2 var(--body)}
-/* main demo card */
-.feat{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);overflow:hidden;transition:border-color .35s,box-shadow .35s}
-.sys.on .feat{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:0 34px 90px -60px var(--glow)}
-.feat .media{border:0;border-right:1px solid var(--line);border-radius:0}
-.feat-body{display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;padding:clamp(1.2rem,2.6vw,2.2rem)}
-.feat-body h4{font:900 clamp(2rem,2.6vw,2.8rem)/.92 var(--display);text-transform:uppercase}
-.feat-body .blurb{max-width:42ch}
-.feat-body .tlink{margin-top:auto}
-/* the other clips */
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);margin-top:var(--gap)}   /* the other clips: two to a row */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.6rem}
 .tile{display:flex;flex-direction:column;overflow:hidden}
 .tile .media{border:0;border-bottom:1px solid var(--line);border-radius:0}
 .tile-body{display:flex;flex-direction:column;align-items:flex-start;flex:1;gap:.35rem;padding:1rem 1.15rem 1.05rem}
-.tile-body h4{font:700 1.12rem/1.25 var(--body)}
-.tile-body .tlink{margin-top:auto;padding-top:.6rem}
+.tile-body h4{font:700 1.08rem/1.25 var(--body)}
 
-/* one clip box (used for the reel, the main demos and the tiles) */
+/* one clip box (used for the main demos and the extra clips) */
 .media{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000;border:1px solid var(--line);border-radius:14px;text-align:left}
 .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-.media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),transparent 30%,transparent 65%,rgba(0,0,0,.5));pointer-events:none}
-.lab{position:absolute;z-index:2;left:.8rem;top:.8rem;padding:.38rem .65rem;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:7px;background:rgba(10,7,8,.72);color:var(--text);font:700 .62rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;pointer-events:none}
+.media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 28%,transparent 62%,rgba(0,0,0,.6));pointer-events:none}
+.lab{position:absolute;z-index:3;left:.8rem;top:.8rem;padding:.38rem .65rem;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:7px;background:rgba(10,7,8,.72);color:var(--text);font:700 .62rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;pointer-events:none}
 .zoom{position:absolute;inset:0;z-index:1;display:grid;place-items:center;cursor:pointer;transition:background .2s}
 .zoom:focus-visible{outline-offset:-4px}
-.zoom:hover,.zoom:focus-visible{background:rgba(10,7,8,.28)}
+.zoom:hover,.zoom:focus-visible{background:rgba(10,7,8,.25)}
 /* play button: an outlined circle, red on hover; hidden while the clip is playing unless you hover it */
-.badge{display:grid;place-items:center;width:4rem;height:4rem;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(10,7,8,.5);color:#fff;transition:background .2s,border-color .2s,opacity .25s,transform .25s cubic-bezier(.22,1,.36,1)}
+.badge{display:grid;place-items:center;width:4.2rem;height:4.2rem;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(10,7,8,.5);color:#fff;transition:background .2s,border-color .2s,opacity .25s,transform .25s cubic-bezier(.22,1,.36,1)}
 .badge svg{width:16px;height:18px;margin-left:3px}
 .zoom:hover .badge,.zoom:focus-visible .badge{background:var(--accent);border-color:var(--accent);color:var(--on);transform:scale(1.06)}
 .media.on .zoom:not(:hover):not(:focus-visible) .badge{opacity:0}
-.reel .badge{width:4.6rem;height:4.6rem}
-.reel .badge svg{width:18px;height:20px}
-.sndtag{position:absolute;z-index:2;right:.8rem;bottom:.8rem;display:inline-flex;align-items:center;gap:.55rem;padding:.5rem .75rem;border-radius:9px;background:rgba(10,7,8,.72);color:var(--text);font:700 .64rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;pointer-events:none}
-.sndtag svg{width:15px;height:13px;color:var(--hi)}
-.reel:not(.sound) .ic-on,.reel.sound .ic-off{display:none}
-.media .msg{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:1rem;background:#0c0809;color:var(--mute);font:600 .7rem/1.5 var(--body);letter-spacing:.14em;text-align:center;text-transform:uppercase}
+/* the two buttons on each clip: Sound (bottom left) and Watch project (bottom right) */
+.mbtn{position:absolute;z-index:3;bottom:.8rem;display:inline-flex;align-items:center;gap:.5rem;height:2.2rem;padding:0 .8rem;border-radius:8px;font:700 .64rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;transition:background .2s,filter .2s,border-color .2s}
+.mbtn svg{width:14px;height:12px}
+.snd{left:.8rem;background:var(--accent);color:var(--on)}
+.snd:hover{filter:brightness(1.12)}
+.wpj{right:.8rem;border:1px solid rgba(255,255,255,.18);background:rgba(10,7,8,.72);color:var(--text)}
+.wpj svg{width:10px;height:10px;color:var(--hi)}
+.wpj:hover,.wpj:focus-visible{border-color:var(--accent);background:var(--accent);color:var(--on)}
+.wpj:hover svg,.wpj:focus-visible svg{color:currentColor}
+.media:not(.sound) .ic-on,.media.sound .ic-off{display:none}
+.tile .mbtn{bottom:.6rem;height:2rem;padding:0 .65rem}
+.tile .snd{left:.6rem}
+.tile .wpj{display:none}
+.media .msg{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:1rem;background:#0c0809;color:var(--mute);font:600 .7rem/1.5 var(--body);letter-spacing:.14em;text-align:center;text-transform:uppercase}
 .media .msg code{display:block;margin-top:.3rem;font:500 .74rem/1.4 ui-monospace,Consolas,monospace;letter-spacing:0;text-transform:none;color:var(--text)}
-.media.missing .zoom,.media.empty .zoom{display:none}
+.media.missing .zoom,.media.empty .zoom,.media.missing .mbtn,.media.empty .mbtn{display:none}
+.media.missing a.zoom{display:grid;z-index:5}   /* a clip that opens a system page stays clickable even if its file is missing */
+a.media.empty{text-decoration:none}
+a.media.empty:hover .msg{color:var(--text)}
 .media.empty::after,.media.missing::after{display:none}
-.feat:has(.missing) .feat-body .tlink,.tile:has(.missing) .tlink{display:none}   /* no "Watch" link for a clip whose file is missing */
+.sys:has(>.media.missing) .sys-go{display:none}
 
+/* 3D tilt on hover: the part of a card under your mouse sinks back into the screen, with a soft light where the mouse is.
+   On a clip, the video also zooms in toward the mouse and follows it. Set by the script; off on phones. */
+.tilt{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.tilt.hov{transition-duration:.15s;transition-timing-function:ease-out}
+.cc,.ask{position:relative}
+.tilt::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--ox,50%) var(--oy,50%),rgba(255,255,255,.05),transparent 40%);opacity:0;transition:opacity .35s}
+.tilt.hov::before{opacity:1}
+.media video{transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.media.hov video{transform:scale(1.06)}   /* a small zoom from the centre on hover; it doesn't follow the mouse */
+
+/* ---------- Moving strip of what you build, between Work and Capabilities. Pauses when you hover it. ---------- */
+.mq{display:grid;gap:.7rem;margin-top:clamp(4rem,9vw,6.5rem);padding-block:1.4rem;border-block:1px solid var(--line);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq-row{display:flex;width:max-content;gap:.7rem}
+.mq-row li{flex:none;padding:.95rem 1.6rem;border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--bg));font:800 clamp(1.05rem,1.4vw,1.35rem)/1 var(--display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.mq-row li:nth-child(3n+2){color:var(--hi)}
+@media(prefers-reduced-motion:no-preference){
+  .mq-row{animation:mq 46s linear infinite}
+  .mq-row.rev{animation-direction:reverse;animation-duration:52s}
+  .mq:hover .mq-row{animation-play-state:paused}
+  @keyframes mq{to{transform:translateX(-50%)}}
+}
+
+/* "See inside" pill on a clip that opens its system page (replaces the round play button) */
+.badge.pill{width:auto;height:auto;gap:.55rem;padding:.75rem 1.1rem;border-radius:99px;font:700 .7rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase}
+.badge.pill svg{width:10px;height:10px;margin:0}
+.sys-body h3 a{text-decoration:none;transition:color .2s}
+.sys-body h3 a:hover{color:var(--hi)}
+.sys-body .tlink{margin-top:.9rem}
+
+/* ---------- System pages (open when a system is clicked; address #/combat and so on) ----------
+   Top: the system's clip playing behind its name. Then the demo and "What it does", the number tiles,
+   the step-by-step diagram, the code cards, the codebase strip and links to the other systems. */
+.dp[hidden],#home[hidden]{display:none}
+.dp-hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:min(80vh,780px);padding:calc(var(--nav-h) + 3rem) 0 clamp(2rem,6vh,3.6rem);overflow:hidden}
+.dp-bg{position:absolute;inset:0;z-index:-2;background:var(--bg)}
+.dp-bg::before{content:"";position:absolute;left:50%;top:-10%;width:90%;aspect-ratio:2;transform:translateX(-50%);background:radial-gradient(closest-side,var(--glow),transparent);opacity:.7}
+.dp-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}
+.dp-bg video.on{opacity:1}
+/* "Scroll for the details" at the bottom of a system page's top part, with a bobbing arrow. Fades out once you scroll. */
+.dp-hero{padding-bottom:clamp(6rem,11vh,7.4rem)}
+.dp-cue{position:absolute;left:50%;bottom:clamp(.4rem,1.2vh,.8rem);display:flex;flex-direction:column;align-items:center;gap:.6rem;transform:translateX(-50%);color:var(--text);font:700 .72rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:opacity .35s,visibility 0s}
+.dp-cue .cue-ar{display:grid;place-items:center;width:2.7rem;height:2.7rem;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:var(--hi);box-shadow:0 10px 30px -10px var(--glow);transition:background .2s,color .2s}
+.dp-cue .cue-ar svg{width:13px;height:13px}
+.dp-cue:hover .cue-ar,.dp-cue:focus-visible .cue-ar{background:var(--accent);color:var(--on)}
+.scrolled .dp-cue{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+@media(prefers-reduced-motion:no-preference){.dp-cue .cue-ar{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(6px)}}}
+.back{margin-bottom:1.6rem}
+.back svg{transform:rotate(180deg)}
+.dp-t{margin-top:.7rem;font:900 clamp(3.4rem,8vw,7.2rem)/.86 var(--display);letter-spacing:-.005em}
+.dp-t:focus{outline:none}
+.dp-hero .hero-intro{max-width:60ch}
+.dp-hero .tags{margin-top:1.2rem}
+.dp-hero .tags li{background:rgba(0,0,0,.35)}
+.dp-sec{margin-top:clamp(3.5rem,8vw,5.5rem)}
+.dp-ov{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:start}
+.dp-ov .media{border-radius:var(--r)}
+.dp-what .pts{gap:.8rem;margin-top:1rem}
+.dp-what .pts li{color:var(--text);font-size:.98rem;line-height:1.5}
+.dp-what .pts li::before{top:.6em}
+.dp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:1rem;margin-top:clamp(2rem,4vw,3rem)}
+.dp-stats li{padding:1rem 1.1rem 1.1rem;border-top:2px solid var(--accent);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),transparent);border-radius:0 0 12px 12px}
+.dp-stats b{display:block;font:900 clamp(2.2rem,3.2vw,3rem)/.95 var(--display)}
+.dp-stats span{display:block;margin-top:.4rem;color:var(--mute);font-size:.84rem;line-height:1.4}
+
+/* the diagram: one box per step, joined by lines with a dot running along them; click a box to read that step */
+.flow{padding:clamp(1rem,2.4vw,1.8rem)}
+.fl-steps{display:flex;align-items:stretch}
+.fl-step{flex:1 1 0;min-width:0}
+.fl-link{position:relative;flex:0 0 clamp(1rem,2.4vw,2.2rem);align-self:center;height:2px}
+.fl-link::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--line2) 0 5px,transparent 5px 9px)}
+.fl-link i{position:absolute;top:50%;left:0;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--hi);box-shadow:0 0 10px var(--glow);opacity:0}
+@media(prefers-reduced-motion:no-preference){.fl-link i{animation:fldot 1.8s linear infinite}@keyframes fldot{10%{opacity:1}90%{opacity:1}to{left:calc(100% - 6px);opacity:0}}}
+.fl-node{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;width:100%;height:100%;padding:.85rem .9rem 1rem;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.28);text-align:left;transition:border-color .25s,background .25s,box-shadow .25s}
+.fl-node:hover{border-color:var(--line2);background:rgba(255,255,255,.03)}
+.fl-node b{color:var(--mute);font:600 .72rem/1 var(--body);letter-spacing:.1em}
+.fl-node strong{font:800 clamp(1.05rem,1.3vw,1.3rem)/1.05 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
+.fl-node::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent);transform:scaleX(var(--t,0));transform-origin:left}
+.fl-node.done b{color:var(--hi)}
+.fl-node.cur{border-color:color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:0 14px 40px -22px var(--glow)}
+.fl-node.cur b{color:var(--hi)}
+.manual .fl-node::after{display:none}
+.fl-side{display:inline-flex;align-items:center;padding:.22rem .5rem;border:1px solid var(--line2);border-radius:6px;color:var(--mute);font:700 .58rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.s-client{border-color:color-mix(in srgb,var(--hi) 55%,transparent);color:var(--hi)}
+.s-network{border-style:dashed}
+.s-server{border-color:var(--accent);background:var(--accent);color:var(--on)}
+.s-all{border-color:var(--text);color:var(--text)}
+.fl-pane{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 2rem;align-items:end;margin-top:1.2rem;padding:1.3rem 1.4rem;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.22)}
+.fl-pane[hidden]{display:none}
+.fl-pane h3{margin-top:.5rem;font-size:clamp(1.6rem,2.2vw,2.2rem);line-height:.95}
+.fl-pane .blurb{max-width:72ch;margin-top:.6rem;color:color-mix(in srgb,var(--text) 80%,var(--mute));font-size:.98rem}
+@media(prefers-reduced-motion:no-preference){.fl-pane:not([hidden]){animation:panein .35s ease-out}@keyframes panein{from{opacity:0;transform:translateY(6px)}}}
+.fl-chips{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:1rem}
+.fl-chips li{display:inline-flex;align-items:center;gap:.45rem;padding:.3rem .65rem .3rem .35rem;border:1px solid var(--line2);border-radius:8px;background:rgba(0,0,0,.3);font:600 .78rem/1.2 var(--body)}
+.fl-chips b{display:grid;place-items:center;width:1.2rem;height:1.2rem;border-radius:5px;background:var(--accent);color:var(--on);font-size:.66rem}
+.fl-chips li+li::before{content:"";width:.5rem;height:1px;margin:0 .15rem 0 -.6rem;background:var(--line2)}
+.fl-file{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;color:var(--mute);font:500 .76rem/1.3 var(--mono);overflow-wrap:anywhere}
+.fl-file svg{width:13px;height:13px;color:var(--hi)}
+.fl-nav{display:flex;gap:.4rem}
+.fl-nav button{display:grid;place-items:center;width:2.6rem;height:2.6rem;border:1px solid var(--line2);border-radius:50%;color:var(--hi);transition:background .2s,border-color .2s,color .2s}
+.fl-nav button:first-child svg{transform:rotate(180deg)}
+.fl-nav button:hover{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.fl-nav svg{width:12px;height:12px}
+
+/* code cards: title and one line about it, a bar with the file path and Copy, then the code with line numbers */
+.codes{display:grid;gap:1.2rem}
+.code{overflow:hidden}
+.code-h{padding:1.25rem 1.4rem 1.1rem}
+.code-h h3{font-size:clamp(1.45rem,1.9vw,1.9rem);line-height:.98}
+.code-h .blurb{max-width:80ch;margin-top:.5rem}
+.code-bar{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem .55rem 1.1rem;border-block:1px solid var(--line);background:rgba(0,0,0,.35)}
+.code-bar .dots{display:flex;gap:.35rem}
+.code-bar .dots i{width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.code-bar .dots i:first-child{background:var(--accent)}
+.code-f{flex:1;min-width:0;overflow:hidden;color:var(--mute);font:500 .76rem/1.3 var(--mono);text-overflow:ellipsis;white-space:nowrap}
+.code-pre{position:relative;margin:0;padding:1rem 0;overflow:auto;background:color-mix(in srgb,#000 55%,var(--bg));color:#d9cfd0;font:400 .8rem/1.65 var(--mono);tab-size:4;-moz-tab-size:4;counter-reset:ln;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.code-pre .ln{display:block;min-width:max-content;padding-right:1.6rem;white-space:pre}
+.code-pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:2.4rem;margin-right:1.3rem;color:color-mix(in srgb,var(--mute) 45%,transparent);text-align:right;user-select:none}
+.code-pre .ln:hover{background:rgba(255,255,255,.025)}
+.code-pre.clip{max-height:calc(24 * 1.65 * .8rem + 1rem);overflow-y:hidden}
+.code-more{position:relative;display:flex;justify-content:center;width:100%;padding:.8rem 1rem;border-top:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);font:700 .7rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;transition:color .2s}
+.code-more::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:4rem;background:linear-gradient(transparent,color-mix(in srgb,#000 55%,var(--bg)));pointer-events:none}
+.code-more[aria-expanded=true]::before{display:none}
+.code-more:hover{color:var(--hi)}
+.tk-k{color:var(--hi)}
+.tk-s{color:#e7c27d}
+.tk-n,.tk-c{color:#f29e6d}
+.tk-r{color:#7c6f71;font-style:italic}
+.tk-b{color:#8fb7ff}
+.tk-f{color:#fff;font-weight:600}
+
+/* codebase strip and links to the other systems */
+.cb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:1.4rem 2.5rem;align-items:center;padding:clamp(1.2rem,2.6vw,2rem)}
+.cb h3{margin-top:.5rem;font-size:clamp(1.7rem,2.4vw,2.4rem);line-height:.95}
+.cb .blurb{margin-top:.6rem}
+.cb ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem 1.6rem}
+.cb li b{display:block;font:900 clamp(1.9rem,2.6vw,2.6rem)/.95 var(--display)}
+.cb li span{display:block;margin-top:.3rem;color:var(--mute);font-size:.84rem;line-height:1.35}
+.dp-next{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:clamp(3rem,7vw,4.5rem)}
+.dp-next a{display:flex;flex-direction:column;gap:.5rem;padding:1.2rem 1.4rem;text-decoration:none;transition:border-color .25s}
+.dp-next a:hover{border-color:var(--accent)}
+.dp-next small{display:inline-flex;align-items:center;gap:.5rem;color:var(--hi);font:700 .7rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase}
+.dp-next small svg{width:11px;height:11px}
+.dp-next .pv small svg{transform:rotate(180deg)}
+.dp-next b{font:800 clamp(1.5rem,2.2vw,2.1rem)/1 var(--display);text-transform:uppercase}
+.dp-next .nx{grid-column:2;align-items:flex-end;text-align:right}
+
+/* review screenshots: one row sliding left to right, at their real size so the text stays sharp */
+.rvq{margin-top:0;padding-block:1rem;border:0;gap:1.6rem}
+.rv-row{align-items:center;gap:.5rem}
+.rv-row li{flex:none;padding:0;border:0;border-radius:0;background:none}
+.rv-row img{display:block;width:auto;height:auto;max-width:min(860px,82vw);max-height:150px;border-radius:8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.rv-row li.gone{display:none}
 /* ---------- Ask band at the end of Work ---------- */
-.ask{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem 2rem;margin-top:clamp(2rem,4vw,3rem);padding:clamp(1.2rem,2.6vw,1.8rem) clamp(1.2rem,2.6vw,2rem)}
+.ask{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem 2rem;margin-top:clamp(4rem,9vw,6rem);padding:clamp(1.2rem,2.6vw,1.8rem) clamp(1.2rem,2.6vw,2rem)}
 .ask h3{font-size:clamp(1.7rem,2.2vw,2.2rem)}
 .ask p{margin-top:.35rem;color:var(--mute);font-size:.92rem}
 .ask .actions{margin-top:0}
@@ -298,7 +415,7 @@ h2 em{color:var(--accent);font-style:italic}
    A native <dialog>: Esc closes it, focus stays inside it, and focus returns to the clip when it closes.
    Video with sound and controls on the left, the clip's details on the right (stacked on small screens). */
 html.lb-open{overflow:hidden;scrollbar-gutter:stable}
-.lb{--lbside:clamp(17rem,27vw,21rem);--pad:clamp(.75rem,3vw,2.5rem);position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:calc(var(--pad) + 52px) var(--pad) var(--pad);border:0;background:transparent;color:var(--text);overflow:auto}
+.lb{--lbside:clamp(17rem,27vw,21rem);--lpad:clamp(.75rem,3vw,2.5rem);position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:calc(var(--lpad) + 52px) var(--lpad) var(--lpad);border:0;background:transparent;color:var(--text);overflow:auto}
 .lb[open]{display:flex}
 .lb::backdrop{background:rgba(5,4,5,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .lb-box{position:relative;width:min(100%,1240px);margin:auto}
@@ -317,7 +434,6 @@ html.lb-open{overflow:hidden;scrollbar-gutter:stable}
   .lb-in{display:grid;grid-template-columns:minmax(0,1fr) var(--lbside)}
   .lb-info{border-top:0;border-left:1px solid var(--line)}
 }
-
 
 /* ---------- Capabilities: number, title and bullet points under a red line ---------- */
 .pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(1.3rem,2.6vw,2.2rem)}
@@ -339,73 +455,84 @@ td.price{font:800 1.5rem/1 var(--display);color:var(--hi);white-space:nowrap}
 
 /* ---------- Reviews (hidden unless showReviews is true) ---------- */
 .quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:.9rem}
-blockquote{padding:1.2rem}
-blockquote p{font:500 1rem/1.5 var(--body)}
-blockquote footer{margin-top:.8rem;color:var(--mute);font-weight:600;font-size:.85rem}
+blockquote{display:flex;flex-direction:column;padding:1.4rem 1.5rem}
+blockquote .qm{height:2.2rem;color:var(--accent);font:900 4rem/1 var(--display)}
+blockquote p{flex:1;font:500 1.15rem/1.5 var(--body)}
+blockquote footer{display:flex;align-items:center;gap:.75rem;margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--text);font-size:.9rem}
+blockquote footer b{display:block;font-weight:700}
+blockquote footer small{display:block;color:var(--mute);font-size:.8rem}
+.qa{display:grid;place-items:center;flex:none;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--accent);color:var(--on);font:800 1rem/1 var(--body)}
 blockquote footer a{text-decoration-color:var(--accent);text-underline-offset:4px}
 
 /* ---------- Contact: how and when to reach you on the left; what to send and the terms on the right ---------- */
 .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:.9rem}
 .cc{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(1.1rem,2.4vw,1.5rem)}
 .cc h3{margin-bottom:.8rem;font-size:1.5rem;line-height:1}
-.cc .kv{width:100%}
+.kv{display:grid;gap:.45rem;width:100%}
+.kv div{display:flex;align-items:center;justify-content:space-between;gap:.5rem .9rem;min-height:2.6rem;padding:.45rem .8rem;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.22)}
+.kv dt{flex:none;color:var(--mute);font-size:.82rem}
+.kv dd{display:flex;align-items:center;gap:.5rem;min-width:0;margin-left:auto;font-weight:600;font-size:.84rem;text-align:right;overflow-wrap:anywhere}
 .kv+h3{margin-top:1.5rem}
-.kv dd{overflow-wrap:anywhere}
 .kv a{text-decoration:none}
 .kv a:hover{color:var(--hi)}
 .copy{flex:none;padding:.22rem .6rem;border:1px solid var(--line2);border-radius:8px;color:var(--mute);font:600 .72rem/1.3 var(--body);transition:color .2s,border-color .2s}
 .copy:hover,.copy:focus-visible{border-color:var(--accent);color:var(--text)}
 .cc .btn{margin-top:1.2rem}
+.status{display:flex;align-items:center;gap:.7rem;color:var(--text)}
 .cc .status{margin-top:auto;padding-top:1.2rem}
 
 /* ---------- Footer ---------- */
-footer.site{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;margin-top:clamp(2.6rem,6vw,3.6rem);padding:1.2rem .2rem 0;border-top:1px solid var(--line);color:var(--mute);font-size:.82rem}
+footer.site{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;margin-top:clamp(3rem,7vw,4.5rem);padding-block:1.2rem 2rem;border-top:1px solid var(--line);color:var(--mute);font-size:.82rem}
 footer.site a{display:inline-flex;align-items:center;gap:.5rem;padding:.3rem 0;text-decoration:none}
 footer.site a:hover{color:var(--text)}
 footer.site svg{width:12px;height:12px}
 
 /* ---------- Smaller screens ---------- */
-@media(max-width:1300px){
-  :root{--side-w:260px}
-  .feat{grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr)}
-}
 @media(max-width:1000px){
-  /* no side panel: the top bar shows your name instead, and the page is one column */
-  .shell{grid-template-columns:minmax(0,1fr)}
-  .side,.path{display:none}
-  .mbrand{display:flex}
-  .cue{left:0;right:0}
-  .feat{grid-template-columns:minmax(0,1fr)}
-  .feat .media{border-right:0;border-bottom:1px solid var(--line)}
+  .hin{grid-template-columns:minmax(0,1fr)}
+  .now{align-items:flex-start;text-align:left}
+  .work{grid-template-columns:minmax(0,1fr);gap:2rem}
+  .wside{position:static}
+  .wlist,.wcount,.wside .tlink{display:none}
+  .dp-ov,.cb{grid-template-columns:minmax(0,1fr)}
+  .fl-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+  .fl-link{display:none}
+}
+@media(max-width:820px){
+  .links{display:none}
+  .tb.wk{display:inline-flex}
 }
 @media(max-width:700px){
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  :root{--tl-h:62px}
-  .tl li:not(:last-child)::after{margin-inline:.7rem}
+  :root{--nav-h:60px}
+  .hshade{background:linear-gradient(0deg,var(--bg) 8%,color-mix(in srgb,var(--bg) 70%,transparent) 55%,color-mix(in srgb,var(--bg) 40%,transparent)),linear-gradient(180deg,rgba(0,0,0,.5),transparent 25%)}
   .grid{grid-template-columns:minmax(0,1fr)}
-  .sys-ic{width:48px;height:48px;border-radius:13px}
-  .sys-ic svg{width:24px;height:24px}
   .badge{width:3.4rem;height:3.4rem}
+  .sys-body{grid-template-columns:minmax(0,1fr) auto}
+  .sys-n{display:none}
   thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   tr{display:block;padding:1rem 1.2rem;border-top:1px solid var(--line)}
   tbody tr:first-child{border-top:0}
   td,tbody tr:first-child td{display:block;padding:.15rem 0;border:0}
   td::before{content:attr(data-label);display:block;color:var(--mute);font:600 .68rem/1.6 var(--body);letter-spacing:.18em;text-transform:uppercase}
   td.price{font-size:1.4rem}
+  .fl-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fl-pane{grid-template-columns:minmax(0,1fr)}
+  .dp-next{grid-template-columns:minmax(0,1fr)}
+  .dp-next .nx{grid-column:auto}
+  .code-pre{font-size:.74rem}
+  .code-pre .ln::before{width:1.8rem;margin-right:.9rem}
 }
 @media(max-width:520px){
-  .cue{height:6.4rem;padding-bottom:.7rem;background:linear-gradient(180deg,transparent,var(--bg) 28%)}   /* solid sooner on phones so it never sits on top of other text */
+  .who small{display:none}
+  .tb{padding:0 .75rem}
+  .btn{gap:1rem;padding:.95rem 1.1rem}
+  .mbtn{height:2rem;padding:0 .6rem;font-size:.58rem}
+  .wpj span{display:none}
   .kv dd{font-size:.8rem}
   .copy{padding:.2rem .5rem}
-  .cue a{gap:.45rem;font-size:.66rem}
-  .cue-ar{width:2.2rem;height:2.2rem}
   .kv div{flex-wrap:wrap;row-gap:.15rem}
   .kv dt{flex-basis:100%}
   .kv dd{margin-left:0;text-align:left;flex:1}
-  .sys-head h3{font-size:1.9rem}
-  .tb.wk{display:none}
-  .tb{padding:0 .75rem}
-  .btn{gap:1rem;padding:.95rem 1.1rem}
 }
 
 /* ---------- Among Us crewmate that follows the mouse. Resize it with --crew. ---------- */
@@ -417,18 +544,20 @@ footer.site svg{width:12px;height:12px}
 
 /* ---------- One entrance on load ---------- */
 @media(prefers-reduced-motion:no-preference){
-  .hero>:not(.waves){animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
-  .hero>.hello{animation-delay:.08s}
-  .hero>.hero-intro{animation-delay:.12s}
-  .hero>.actions{animation-delay:.18s}
-  .hero>.reel-wrap{animation-delay:.26s}
-  .stats{animation:fade 1s .3s ease-out both}
-  @keyframes fade{from{opacity:0}}
-  @keyframes rise{from{opacity:0;transform:translateY(.5em)}}
+  .hcopy>*,.now{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+  .hcopy>:nth-child(2){animation-delay:.06s}
+  .hcopy>:nth-child(3){animation-delay:.12s}
+  .hcopy>:nth-child(4){animation-delay:.16s}
+  .hcopy>:nth-child(5){animation-delay:.2s}
+  .hcopy>:nth-child(6){animation-delay:.26s}
+  .now{animation-delay:.4s}
+  @keyframes rise{from{opacity:0;transform:translateY(.6em)}}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *{transition:none!important}
+  .mq-row{flex-wrap:wrap;width:auto}
+  .mq-row li[aria-hidden]{display:none}
 }
 </style>
 </head>
@@ -450,26 +579,589 @@ footer.site svg{width:12px;height:12px}
 <rect x="21" y="29" width="15" height="6" rx="3" fill="#f0f6f5"/>
 </svg></div>
 <noscript><p style="padding:2rem">This portfolio needs JavaScript. Email me instead.</p></noscript>
+<!-- ===== CODE SNIPPETS for the system pages =====
+     Each block is shown on a system page as a code card. Paste Luau between the tags exactly as it is in Studio
+     (tabs are fine), give the block an id starting with "code-", then list that id (without "code-") in the
+     project's details.code in the SITE block. Nothing in these blocks runs. -->
+<script type="text/plain" id="code-combat-pipeline">
+-- ── CombatService.luau ──
+local pipeline = Validator.pipeline("CombatAction", {
+	RateLimit.new("CombatAction", 15, 25),
+	Schema.gate(Schemas.CombatAction),
+	Alive,
+	NotStunned,
+	Weapon.equipped("weaponName"),
+	Weapon.knownAction(WeaponStats, "weaponName", "actionName"),
+	Cooldown.ready("actionName", { bypass = isFollowUpCast }),
+	Stamina.paid("actionName", { bypass = isFollowUpCast }),
+})
+
+-- ── Validator.luau ──
+function Validator.run(pipeline: Pipeline, player: Player, ...: any): (boolean, Context?, string?)
+	local ctx: Context = {
+		player = player,
+		args = { ... },
+		argCount = select("#", ...),
+		data = {},
+	}
+
+	for index, gate in pipeline.gates do
+		local ok, reason = gate(ctx)
+		if not ok then
+			report(pipeline, player, index, reason)
+			return false, nil, reason
+		end
+	end
+
+	return true, ctx, nil
+end
+</script>
+<script type="text/plain" id="code-combat-hits">
+function ClientHits.Process(label: string, attackingPlayer: Player, stat, enemies)
+	-- …
+	local hits = 0
+	local hitEnemies = {}
+
+	local hitboxDepth = (stat.HitboxSize and stat.HitboxSize.Z) or 0
+	local maxReach = (stat.Range or hitboxDepth) + hitboxDepth / 2 + REACH_TOLERANCE
+
+	for _, enemy in enemies do
+		if hits >= MAX_HITS_PER_SWING then
+			break
+		end
+		if enemy == attackingCharacter then
+			continue
+		end
+		if typeof(enemy) ~= "Instance" or not enemy:IsA("Model") then
+			continue
+		end
+		if hitEnemies[enemy] then
+			continue
+		end
+
+		local enemyHumanoid = enemy:FindFirstChild("Humanoid")
+		if not enemyHumanoid or enemyHumanoid.Health <= 0 then
+			continue
+		end
+		local enemyRootPart = enemy:FindFirstChild("HumanoidRootPart")
+		if not enemyRootPart then
+			continue
+		end
+
+		local distance = reachDistance(attackingRootPart.Position, enemy, enemyRootPart)
+		if distance <= maxReach then
+			if Hits.Apply(attackingPlayer, enemy, stat) then
+				hits += 1
+			end
+			hitEnemies[enemy] = true
+		else
+			Log.debug(label .. " SKIP", "enemy out of range:", enemy.Name, "| distance:", distance, "| max:", maxReach)
+		end
+	end
+
+	Hits.NotifyAttacker(attackingPlayer, hits)
+end
+</script>
+<script type="text/plain" id="code-combat-parry">
+local debounce = false
+local raisedAt = os.clock()
+local parried = false
+
+local function parry(attacker: Model)
+	parried = true
+	Stun.Apply(attacker, PERFECT_STUN, Stun.Priority.Counter)
+	local attackerPlayer = Players:GetPlayerFromCharacter(attacker)
+	if attackerPlayer then
+		Blink.Lock(attackerPlayer, PERFECT_STUN)
+	end
+	Remotes.DamageNumber:FireAllClients(attacker, character, 0, "Parry")
+	EffectPlayer.Broadcast("Block/Parry", character, { From = attacker })
+	EffectPlayer.Broadcast("Block/Parried", attacker) 
+	Transform.OnHitLanded(player, { MeterGain = PERFECT_METER })
+end
+
+connections[player] = {
+	RunService.Heartbeat:Connect(function(dt)
+		if not Transform.HasUnlimitedStamina(player) then
+			state.Stamina = math.max((state.Stamina or 0) - StaminaConfig.BlockDrainPerSecond * dt, 0)
+		end
+
+		local attacker = HitTracker.GetAttacker(character)
+		if attacker and not debounce then
+			debounce = true
+			local isPerfect = not parried
+				and os.clock() - raisedAt <= PERFECT_WINDOW
+				and typeof(attacker) == "Instance"
+				and attacker:IsA("Model")
+			if isPerfect then
+				parry(attacker)
+			else
+				StaminaService.Spend(player, StaminaConfig.BlockHitCost) 
+				EffectPlayer.Broadcast("Block/Impact", character, { From = attacker })
+			end
+			Remotes.GotHitOnBlock:FireClient(player, isPerfect, if typeof(attacker) == "Instance" then attacker else nil)
+			task.delay(HIT_FEEDBACK_DEBOUNCE, function()
+				debounce = false
+			end)
+		end
+
+		if state.Stamina <= 0 then
+			guardBreak(player, character)
+		elseif PlayerState.IsStunned(player) then
+			Block.End(player)
+		end
+	end),
+</script>
+<script type="text/plain" id="code-combat-stun">
+Stun.Priority = { Default = 1, Counter = 100 }
+-- …
+function Stun.Apply(character: Model, duration: number, priority: number?)
+	-- …
+	priority = priority or Stun.Priority.Default
+	local state = PlayerState.GetOrCreate(player)
+	local newUntil = os.clock() + duration
+
+	local wasStunned = PlayerState.IsStunned(player)
+	if wasStunned then
+		local current = state.StunPriority or Stun.Priority.Default
+		if priority < current then
+			return
+		end
+		if priority == current and newUntil <= (state.StunnedUntil or 0) then
+			return
+		end
+	end
+
+	state.StunnedUntil = newUntil
+	state.StunPriority = priority
+	Remotes.ApplyStun:FireClient(player, duration)
+	if not wasStunned then
+		EffectPlayer.Broadcast("Status/Stun", character) 
+	end
+end
+</script>
+<script type="text/plain" id="code-movement-sm">
+function StateMachine:_transition(force: boolean, clearPreviousState: boolean, stateName: string, ...)
+	local newState = self.States[stateName]
+	if not newState then
+		warn("[StateMachine] state not found:", stateName)
+		return false
+	end
+
+	local oldStateName = self.CurrentState
+	local current = self:GetCurrent()
+
+	if not force then
+		if stateName == oldStateName then
+			return false
+		end
+		if current and (newState.Priority or 0) < (current.Priority or 0) then
+			return false
+		end
+		if newState.Check and not newState.Check(oldStateName, ...) then
+			return false
+		end
+	end
+
+	if current and current.Exit then
+		current.Exit(stateName)
+	end
+
+	local fromName = if clearPreviousState then nil else oldStateName
+	self:_run(newState, fromName, ...)
+	return true
+end
+</script>
+<script type="text/plain" id="code-movement-ctx">
+ctx = {
+	-- …
+	grounded = function(): boolean
+		local state = humanoid:GetState()
+		return humanoid.FloorMaterial ~= Enum.Material.Air
+			and state ~= Enum.HumanoidStateType.Freefall
+			and state ~= Enum.HumanoidStateType.Jumping
+	end,
+
+	moving = function(): boolean
+		return humanoid.MoveDirection.Magnitude > 0
+	end,
+
+	desired = function(): string
+		if not ctx.grounded() then
+			return "Fall"
+		end
+		if not ctx.moving() then
+			return "Idle"
+		end
+		if ctx.wantSprint then
+			return "Sprint"
+		end
+		return "Walk"
+	end,
+
+	applySpeed = function()
+		local speed = ctx.baseSpeed
+		for _, multiplier in ctx.speedMods do
+			speed *= multiplier
+		end
+		humanoid.WalkSpeed = speed
+	end,
+}
+-- …
+self._heartbeat = RunService.Heartbeat:Connect(function(dt)
+	machine:Update(dt)
+	ctx.applySpeed()
+	ctx.speedMods.CombatLocked = if ctx.combatLocked then 0 else 1
+end)
+</script>
+<script type="text/plain" id="code-movement-dash">
+local origin = root.Position
+local dashDir, camDir = getDashDirections()
+
+local floorHit = workspace:Raycast(origin, Vector3.new(0, -10, 0), rayParams)
+local grounded = floorHit ~= nil and humanoid.FloorMaterial ~= Enum.Material.Air
+local standHeight = if grounded and floorHit then floorHit.Distance else 0
+
+local moveDir = dashDir
+if grounded and floorHit and floorHit.Normal.Y > 0.5 then
+	local n = floorHit.Normal
+	moveDir = (dashDir - n * dashDir:Dot(n)).Unit
+end
+
+local fullDistance = BLINK_DISTANCE + DASH_DISTANCE
+local side = dashDir:Cross(Vector3.yAxis)
+local allowed = fullDistance
+for _, offset in { 0, -1, 1 } do
+	local hit = workspace:Raycast(origin + side * offset, moveDir * (fullDistance + WALL_PADDING), rayParams)
+	if hit then
+		allowed = math.min(allowed, hit.Distance - WALL_PADDING)
+	end
+end
+if allowed < 4 then
+	return
+end
+-- …
+local scale = math.min(allowed / fullDistance, 1)
+local blinkDist = BLINK_DISTANCE * scale
+local dashDist = DASH_DISTANCE * scale
+</script>
+<script type="text/plain" id="code-movement-kb">
+local function recordPredictedEnd(char: Model, attackerChar: Model, root: BasePart, direction: Vector3): number
+	local travel = Forces.WallTravel(root.Position, direction, KB_DISTANCE, { char, attackerChar })
+
+	char:SetAttribute("KB_StartPos", root.Position) 
+	char:SetAttribute("KB_EndPos", root.Position + direction * travel)
+	char:SetAttribute("KB_Until", os.clock() + KB_DURATION)
+	return travel
+end
+-- …
+actions.Knockback = function(player: Player, options)
+	-- …
+	if KB_ACTION_WINDOW > 0 then
+		local state = PlayerState.Get(player)
+		local lastAction = state and state.LastActionAt
+		if not lastAction or os.clock() - lastAction > KB_ACTION_WINDOW then
+			Log.debug("ForcesDebug", player.Name, "knockback ignored: no combat ability used in the last", KB_ACTION_WINDOW, "s")
+			return
+		end
+	end
+
+	local direction = getPushDirection(attackerRoot, root)
+	local travel = recordPredictedEnd(char, attackerChar, root, direction)
+
+	Stun.ApplyKnockback(char, KB_STUN)
+	EffectPlayer.Broadcast("Status/Knockback", char) 
+
+	if travel < 0.5 then
+		return
+	end
+	local duration = math.max(KB_DURATION * travel / KB_DISTANCE, 0.05)
+</script>
+<script type="text/plain" id="code-ability-cooldown">
+-- ── Transform.luau ──
+function Transform.CooldownScale(player: Player, actionName: string): number
+	if not Transform.IsActive(player) or type(actionName) ~= "string" or not actionName:match("^Skill") then
+		return 1
+	end
+	local config = Transform.GetConfig(player)
+	if not config or type(config.CooldownMultiplier) ~= "number" then
+		return 1
+	end
+	local state = PlayerState.Get(player)
+	local weapon = state and state.Weapon and WeaponStats[state.Weapon]
+	if type(weapon) == "table" and weapon[actionName] == config then
+		return 1 
+	end
+	return config.CooldownMultiplier
+end
+
+-- ── CombatService.luau ──
+-- transformed skill cooldowns are shorter weaponstats cooldownmultiplier but never shorter
+local scale = Transform.CooldownScale(player, actionName)
+ctx.cooldowns:StartCooldown(actionName, scale, tonumber(stat.AnimLength))
+
+-- ── CooldownManager.luau ──
+function CooldownManager:StartCooldown(abilityName: string, scale: number?, minimum: number?): boolean
+	if not self:CanUse(abilityName) then
+		return false
+	end
+	local seconds = math.max(self.Definitions[abilityName] * (scale or 1), minimum or 0)
+	self.Expiry[abilityName] = now() + seconds
+	return true
+end
+</script>
+<script type="text/plain" id="code-ability-meter">
+function Transform.OnHitLanded(player: Player, stat)
+	local config = Transform.GetConfig(player)
+	if not config then
+		return
+	end
+	local record = getRecord(player)
+	if record.Active then
+		return 
+	end
+	local max = setting(config, "MeterMax")
+	if record.Meter >= max then
+		return
+	end
+	local gain = if type(stat) == "table" and type(stat.MeterGain) == "number"
+		then stat.MeterGain
+		else setting(config, "ChargePerHit")
+	record.Meter = math.min(record.Meter + gain, max)
+	sync(player)
+end
+-- …
+local function drain(dt: number)
+	for player, record in records do
+		if not record.Active then
+			continue
+		end
+		local config = Transform.GetConfig(player)
+		if not config then
+			Transform.Reset(player)
+			continue
+		end
+		record.Meter -= setting(config, "MeterMax") / setting(config, "TransformTime") * dt
+		if record.Meter <= 0 then
+			Transform.Reset(player) 
+		end
+	end
+end
+</script>
+<script type="text/plain" id="code-ability-counter">
+local function counter(enemyCharacter: Model)
+	triggered = true
+	if connection then
+		connection:Disconnect()
+		connection = nil
+	end
+
+	Stun.Apply(enemyCharacter, COUNTER_STUN, Stun.Priority.Counter)
+	local enemyPlayer = Players:GetPlayerFromCharacter(enemyCharacter)
+	if enemyPlayer then
+		Blink.Lock(enemyPlayer, ATTACKER_TP_LOCK)
+	end
+
+	local landing = Blink.Resolve(player, enemyCharacter, {
+		ignoreLock = true,
+		forceLanding = true,
+		side = "Behind",
+	})
+
+	Remotes.KatanaCounter:FireClient(player, landing, enemyCharacter)
+	Remotes.CounterClash:FireAllClients(player.Character, enemyCharacter)
+	Log.debug("CounterDebug", player.Name, "countered", enemyCharacter.Name, "landing", landing and landing.Position)
+</script>
+<script type="text/plain" id="code-ability-vfx">
+local PROFILES: { [string]: Profile } = {
+	Transformed = { Priority = 2, Opening = 8, Loop = true, Punch = 1.6, PunchEveryone = true, ExitStrikes = 2, ExitRing = true },
+	Countering = { Priority = 1, Opening = 3, Loop = false, Punch = 0.6, PunchEveryone = false, ExitStrikes = 0, ExitRing = false },
+}
+-- …
+local function currentReason(character: Model): string?
+	local best, bestPriority = nil, -1
+	for reason, profile in PROFILES do
+		if character:GetAttribute(reason) == true and profile.Priority > bestPriority then
+			best, bestPriority = reason, profile.Priority
+		end
+	end
+	return best
+end
+
+local function refresh(character: Model, changed: string?)
+	local reason = currentReason(character)
+	if reason and character.Parent then
+		attach(character, reason, changed == reason)
+	else
+		detach(character)
+	end
+end
+-- …
+local function watchCharacter(character: Model)
+	for reason in PROFILES do
+		character:GetAttributeChangedSignal(reason):Connect(function()
+			refresh(character, reason)
+		end)
+	end
+	character.AncestryChanged:Connect(function()
+		if not character:IsDescendantOf(workspace) then
+			detach(character)
+		end
+	end)
+	refresh(character, nil)
+end
+</script>
+<script type="text/plain" id="code-ui-cooldown">
+-- ── CombatService.luau ──
+local scale = Transform.CooldownScale(player, actionName)
+ctx.cooldowns:StartCooldown(actionName, scale, tonumber(stat.AnimLength))
+local remaining = ctx.cooldowns:GetRemaining(actionName)
+Remotes.CooldownStarted:FireClient(player, actionName, workspace:GetServerTimeNow() + remaining, remaining)
+
+-- ── AbilityBarController.luau ──
+local function update()
+	local now = workspace:GetServerTimeNow()
+	for actionName, slot in slots do
+		local readyAt = slot.ReadyAt
+		if not readyAt then
+			local charge = charges[actionName]
+			if charge then
+				showCharge(slot, charge)
+			end
+			continue
+		end
+		local remaining = readyAt - now
+		if remaining <= 0 then
+			showReady(slot, charges[actionName] == nil)
+			slot.ChargeReady = nil 
+			continue
+		end
+		setSweep(slot, remaining / slot.Duration)
+		slot.Timer.Text = if remaining < 1 then string.format("%.1f", remaining) else tostring(math.ceil(remaining))
+	end
+end
+</script>
+<script type="text/plain" id="code-ui-deny">
+-- ── CombatController.luau ──
+requestSkill = function(actionName: string)
+	if machine.CurrentState == actionName then
+		return 
+	end
+	local weapon = WeaponStats[ctx.weaponName]
+	local stat = type(weapon) == "table" and weapon[actionName]
+	local cost = type(stat) == "table" and stat.StaminaCost
+	local stamina = StaminaController.Get()
+	if type(cost) == "number" and cost > 0 and stamina and stamina < cost then
+		AbilityBarController.Deny(actionName)
+		return
+	end
+	Remotes.SkillPressed:FireServer(actionName)
+end,
+
+-- ── AbilityBarController.luau ──
+function AbilityBarController.Deny(actionName: string)
+	local slot = slots[actionName]
+	if not slot then
+		return
+	end
+	slot.Flash.BackgroundColor3 = DENY_COLOR
+	slot.Flash.BackgroundTransparency = 0.3
+	local fade = TweenService:Create(slot.Flash, FLASH_FADE, { BackgroundTransparency = 1 })
+	fade.Completed:Once(function()
+		slot.Flash.BackgroundColor3 = Color3.new(1, 1, 1)
+	end)
+	fade:Play()
+
+	local box = slot.Frame:FindFirstChild("Box") :: GuiObject?
+	if box then
+		task.spawn(function()
+			for _, offset in SHAKE_OFFSETS do
+				box.Position = UDim2.fromOffset(offset, 0)
+				RunService.RenderStepped:Wait()
+			end
+		end)
+	end
+end
+</script>
+<script type="text/plain" id="code-ui-numbers">
+local ARC_NORMALIZE = ARC_SHAPE * ARC_SHAPE / 4
+local function arcHeight(t: number): number
+	return NUMBER_PEAK * (ARC_SHAPE * t - t * t) / ARC_NORMALIZE
+end
+
+-- always visible on screen whatever angle you look from
+local function nextSideways(): Vector3
+	nextSide = -nextSide
+	local camera = workspace.CurrentCamera
+	local right = camera and camera.CFrame.RightVector or Vector3.xAxis
+	local flat = Vector3.new(right.X, 0, right.Z)
+	if flat.Magnitude < 0.01 then
+		flat = Vector3.xAxis
+	end
+	return flat.Unit * nextSide * NUMBER_SIDE * (0.7 + math.random() * 0.3)
+end
+</script>
+<script type="text/plain" id="code-ui-meter">
+local fraction = if max > 0 then math.clamp(meter / max, 0, 1) else 0
+ui.Fill.Size = UDim2.fromScale(fraction, 1)
+
+local pulse = (math.sin(os.clock() * 6) + 1) / 2 
+if active then
+	ui.Gradient.Color = ACTIVE
+	ui.Title.Text = "TRANSFORMED"
+	local secondsLeft = if drainPerSecond > 0 then math.ceil(meter / drainPerSecond) else 0
+	ui.Status.Text = `{secondsLeft}s`
+	ui.Status.TextTransparency = 0
+	ui.Glow.Transparency = 0.3 + pulse * 0.3
+	ui.Glow.Thickness = 2
+elseif fraction >= 1 then
+	ui.Gradient.Color = READY
+	ui.Title.Text = readyTitle
+	ui.Status.Text = "READY"
+	ui.Status.TextTransparency = pulse * 0.5
+	ui.Glow.Transparency = pulse * 0.4
+	ui.Glow.Thickness = 1.5 + pulse * 1.5
+else
+	ui.Gradient.Color = CHARGING
+	ui.Title.Text = readyTitle
+	ui.Status.Text = `{math.floor(fraction * 100)}%`
+	ui.Status.TextTransparency = 0
+	ui.Glow.Transparency = 0.6
+	ui.Glow.Thickness = 1.5
+end
+-- …
+RunService.RenderStepped:Connect(function(dt)
+	if active and drainPerSecond > 0 then
+		meter = math.max(meter - drainPerSecond * dt, 0)
+	end
+	if transformAction then
+		render()
+	end
+end)
+</script>
+<!-- ===== END OF CODE SNIPPETS ===== -->
 <script>
 /* ===== Everything on the page comes from here. ===== */
 const SITE = {
   theme: "crimson",   // crimson (red and black), cobalt, amber, violet, mint or rose. Preview one by adding ?theme=amber to the page address.
   name: "Aayush",
-  role: "Roblox Scripter",
-  roles: "Gameplay · Systems · UI",   // the small line under your name in the side panel, after your role
-  avatar: "",   // optional: a picture for the square in the side panel, e.g. "clips/avatar.png". Left empty, it shows the logo.
-  reel: {   // your showreel, under the opening text. Plays on its own with no sound; clicking it turns sound on.
-    src: "clips/reel.mp4", poster: "",
-    label: "Showreel",                                   // the big heading above it
-    title: "Just the highlights",                        // the small red line under the heading
-    line: "A quick cut to grab your attention. Every system gets its own clips in the Work section below."   // the line under it
+  role: "Roblox Scripter",   // the big red line under your name
+  roles: "Gameplay · Systems · UI",   // the chips under your name. The first one is highlighted red.
+  avatar: "",   // optional: a picture for the small square in the top bar, e.g. "clips/avatar.png". Left empty, it shows the logo.
+  heroTitle: ["Roblox", "Scripter"],   // the big words in the opening: first in white, second in red
+  eyebrow: "Scripting portfolio",   // the small red line above them
+  intro: "Building complete features, from server logic and saving to the UI players touch.",   // the line under your name. Keep it to one sentence.
+  background: {   // the video behind the opening. It plays muted, one clip after another, with "Now showing" in the corner.
+    seconds: 8,   // how long each clip shows before the next one (a shorter clip moves on when it ends)
+    mouse: 32,    // how far (in pixels) the background follows the mouse. 0 = it stays still.
+    clips: []     // leave empty to use the main demo of each system, in order. Or list your own: [{ src:"clips/bg-1.mp4", title:"Combat System" }]
   },
-  headline: "Hi, I’m a *Roblox Scripter*",   // the big line on the opening. Words between *stars* turn red.
-  intro: "Building complete features, from server logic and saving to the UI players touch.",   // the line under it. Keep it to one sentence.
-  stats: [   // number tiles under the opening panel. Empty = hidden. Only add numbers that prove something, e.g.
+  tilt: 4,   // how far (in degrees) clips and cards tilt toward the mouse, and whether clips zoom toward it. 0 = off.
+  stats: [   // optional number row under the buttons. Empty = it shows your availability, reply time and experience instead.
     // ["3","games I've scripted for"], ["1.2M","visits on games I worked on"], ["12","commissions delivered"]
   ],
-  years: "1 Year",
+  years: "3 Years",   // Roblox experience: shown in the opening and in Contact
+  otherExp: "1 year of DSA, Unity and Unreal",   // shown under it in Contact. Empty = hidden.
   available: true,
   hours: "16 hours a Day, UTC+5:30",
   reply: "Within 24 hours",
@@ -484,44 +1176,213 @@ const SITE = {
     ["DataStore",["DataStore2","ProfileService","DataStore saving","DataStore security","DataStore optimization"]],
     ["Debugging",["Debugging","Testing","Optimizing","Performance Tuning"]]
   ],
-  work: {   // the heading above your systems. title: first part in white, second part in red italics. intro: the short line under it, after the count.
+  marquee: [   // the two moving rows between Work and Capabilities. Empty = your Capabilities titles.
+    ["Combat Systems","Movement Systems","Progression Systems","Modular Luau","DataStore","State Machines"],
+    ["Anti-Cheat Systems","Frameworks","OOPs Luau","User Interface","Debugging","Networking"]
+  ],
+  work: {   // the pinned heading next to your systems. title: first part in white, second part in red italics.
     label: "Selected work",
-    title: ["Systems", "That i Made."],
-    intro: "Click any clip to watch it with sound.",
-    nav: "Work"   // the name of the Work item in the side panel
+    title: ["Systems", "That I Made."],
+    intro: "Click a system to see how it works inside, with real code.",
+    nav: "Work"   // the name of the Work link in the top bar
   },
   ask: { title:"Need a system like these?", line:"Combat, movement, abilities or UI. Send me the scope and I’ll reply with a price and timeline." },   // the band at the end of Work
   projects: [
-    // One entry = one section in Work, one circle on the systems line, and one item under Work in the side panel.
-    // title: the system's name. blurb: ONE short line under it. tags: the chips on its main demo card.
-    // clips: its videos. The FIRST one is the big main demo card; the rest sit under it, two to a row.
+    // One entry = one block in Work, one line in its pinned list, and (by default) one clip in the opening background.
+    // title: the system's name. blurb: ONE short line under it. tags: the chips under it.
+    // clips: its videos. The FIRST one is the big main demo; the rest sit under it, two to a row.
     //   src:    the video file in your clips folder, e.g. "clips/combat-1.mp4" (MP4, H.264, ideally under 25 MB)
     //   title:  its name.  line: one short line about it.
     //   poster: optional picture shown before it loads, e.g. "clips/combat-1.jpg". Left out, the first frame is used.
-    //   tag:    optional small label on the video, e.g. "Parry". Left out, the main demo says "Main demo" and the rest show the system's label.
+    //   tag:    optional small label on the video, e.g. "Parry". Left out, the main demo shows the system's label.
     // A clip whose file isn't uploaded yet shows "Clip not found" with the file name, so you can see what's missing.
-    // icon (optional): sword, move, spark, ui, data, shield or code. Left out, it is picked from the label/title.
-    { label:"Combat", title:"Combat System", blurb:"Advanced combat built on a custom OOP approach.", tags:["Attacking", "Blocking", "Parry", "GuardBreaks", "Stamina"],
+    //
+    // details (optional): turns the system into a page of its own (click the system to open it, address #/combat).
+    //   summary: two sentences at the top of the page.   points: the "What it does" list.   stats: [number, label] tiles.
+    //   flow:    the step-by-step diagram. Each step: side ("client", "network", "server" or "all"), name (short, on the
+    //            diagram), title, text, file (which script does it) and, optionally, chips (shown as a small pipeline).
+    //   code:    the code cards. id points at a <script type="text/plain" id="code-..."> block near the bottom of this file:
+    //            paste your Luau inside one of those blocks, then reference it here with a title, its file path and one line about it.
+    { label:"Combat", slug:"combat", title:"Combat System", blurb:"Advanced combat built on a custom OOP approach.", tags:["Attacking", "Blocking", "Parry", "GuardBreaks", "Stamina"],
       clips:[
         { title:"Combat demo", line:"Attacking, blocking, parry, guard breaks and stamina.", src:"clips/combat-1.mp4" },
         // { title:"Parry", line:"Perfect-timing parry that staggers the attacker.", src:"clips/combat-2.mp4" },
-        // { title:"Guard break", line:"Heavy hits break a held block.", src:"clips/combat-3.mp4" },
-      ] },
-    { label:"Movement", title:"Movement System", blurb:"Advanced movement on custom state machines and animation systems.", tags:["Movement", "Dash", "Jump", "Sprint", "Physics"],
+      ],
+      details: {
+        summary: "Katana combat with blocking, perfect parries, guard breaks and a stamina economy. The client predicts every swing so it feels instant, and the server checks everything and owns the damage.",
+        points: [
+          "A four-hit M1 chain, plus Counter, Twin Slash, Crescent and Transform skills on the katana",
+          "Blocking drains stamina. Raise it within 0.25 s of a hit for a perfect parry that stuns the attacker",
+          "Run out of stamina mid-block and the guard breaks, leaving you stunned for a second",
+          "Stuns have priorities, so a weak hit can never cut short a counter's stun",
+          "Ragdoll knockdowns that push the victim away from the hit",
+          "Hitboxes run on the client for instant feel; the server re-checks every hit before any damage"
+        ],
+        stats: [ ["8","checks every attack passes on the server"], ["0.25s","perfect parry window"], ["5","most hits one swing can land"], ["15/s","attack requests allowed per player"] ],
+        flow: {
+          title: "One attack, from key press to damage",
+          steps: [
+            { side:"client", name:"Press", title:"The client acts instantly", file:"ReplicatedStorage/Client/Combat/ClientHitbox",
+              text:"The M1 state plays its animation straight away. On the animation's Hit marker, ClientHitbox sweeps a box in front of the player and plays the hit reaction early, so the hit feels instant." },
+            { side:"network", name:"Report", title:"Only names cross the network", file:"ReplicatedStorage/Shared/Network/Remotes",
+              text:"The CombatAction remote carries the action name, the weapon and the enemies the hitbox touched. Never damage and never positions, so there is nothing the server has to trust." },
+            { side:"server", name:"8 gates", title:"Eight checks, in order", file:"ServerScriptService/Validation/Validator",
+              text:"The request runs through a validation pipeline. The first gate that fails rejects it, and in Studio the reason is logged.",
+              chips:["Rate limit","Schema","Alive","Not stunned","Weapon equipped","Known action","Cooldown","Stamina paid"] },
+            { side:"server", name:"Route", title:"Cooldown starts, a handler is picked", file:"ServerScriptService/Services/Combat/CombatService",
+              text:"CombatService starts the cooldown on server time, tells the client when it will be ready, and hands the action to the handler registered for its type: melee, area, dash, crescent wave, counter, block or transform." },
+            { side:"server", name:"Verify", title:"Every reported hit is re-checked", file:"ServerScriptService/Services/Combat/ClientHits",
+              text:"ClientHits drops anything that isn't a living character, is the attacker, was already hit, or is outside the move's real reach. One swing can land 5 hits at most." },
+            { side:"all", name:"Apply", title:"Damage and feedback", file:"ServerScriptService/Services/Combat/Hits",
+              text:"Hits.Apply checks block and immunity, adds the mark bonus and the transform multiplier, deals the damage, applies stun and ragdoll, then sends hit reactions to players within 250 studs and damage numbers to everyone." }
+          ]
+        },
+        code: [
+          { id:"combat-pipeline", title:"Every attack passes eight gates", file:"ServerScriptService/Services/Combat/CombatService.luau",
+            about:"The CombatAction remote is bound to a pipeline of small, reusable gates. Validator.run walks them in order and stops at the first one that fails." },
+          { id:"combat-hits", title:"The server never trusts the hit list", file:"ServerScriptService/Services/Combat/ClientHits.luau",
+            about:"The client says who its hitbox touched. The server keeps only living characters within the move's real reach, at most 5 per swing, then deals damage from its own stats." },
+          { id:"combat-parry", title:"Perfect parry and guard break", file:"ServerScriptService/Services/Combat/Handlers/Block.luau",
+            about:"While blocking, stamina drains every frame. A hit within 0.25 s of raising the block is a perfect parry; running dry breaks the guard." },
+          { id:"combat-stun", title:"Stuns with priorities", file:"ServerScriptService/Services/Combat/Stun.luau",
+            about:"A higher-priority stun overwrites a lower one, a lower one can't touch it, and the same priority can only extend a stun, never shorten it." }
+        ]
+      } },
+    { label:"Movement", slug:"movement", title:"Movement System", blurb:"Advanced movement on custom state machines and animation systems.", tags:["Movement", "Dash", "Jump", "Sprint", "Physics"],
       clips:[
         { title:"Movement demo", line:"Dash, jump and sprint with physics.", src:"clips/movement-1.mp4" },
-      ] },
-    { label:"Abilities", title:"Custom Ability", blurb:"Built from scratch on my custom state machine and animation systems.", tags:["Abilities","Combat","Transformation","VFX"],
+      ],
+      details: {
+        summary: "Movement runs on its own state machine, separate from combat. The dash is a blink followed by a slide that checks for walls first, and stamina stays in sync between client and server.",
+        points: [
+          "Idle, Walk, Fall, Jump, Sprint and Dash, each its own state module with a priority and an entry check",
+          "Dash: a 22-stud blink in 0.12 s, then a 10-stud eased slide, with an afterimage and an FOV kick",
+          "Three raycasts look for walls first, so a dash gets shorter instead of clipping through",
+          "On slopes the dash follows the floor and snaps to the ground every frame",
+          "Speed is a stack of multipliers (sprint, combat lock), so systems never overwrite each other",
+          "Knockback the server can predict: it stops the push at walls and records where the target will land"
+        ],
+        stats: [ ["6","movement states"], ["22 + 10","studs: blink, then slide"], ["3","wall checks per dash"], ["0.65s","dash cooldown, enforced by the server"] ],
+        flow: {
+          title: "A dash, from key press to landing",
+          steps: [
+            { side:"client", name:"Press", title:"Ask before dashing", file:"ReplicatedStorage/Client/Movement/States/Dash",
+              text:"Dash.Pressed only asks the server if a dash could actually start, so stamina is never charged for a dash that doesn't happen." },
+            { side:"server", name:"Stamina", title:"The server owns stamina", file:"ServerScriptService/Services/Movement/StaminaService",
+              text:"StaminaService checks the 0.65 s cooldown and the cost of 5, takes the stamina and answers with what's left. Transformed players dash for free." },
+            { side:"client", name:"Enter", title:"The state machine takes over", file:"ReplicatedStorage/Shared/Classes/StateMachine",
+              text:"The answer moves the movement state machine to Dash. Dash has priority 30 and refuses to start while the player is blocking or locked by an attack." },
+            { side:"client", name:"Path", title:"Check the path first", file:"ReplicatedStorage/Client/Movement/States/Dash",
+              text:"Three rays (centre, left and right) find the nearest wall and shorten the dash to stop 2 studs before it. On a slope the direction is projected onto the floor." },
+            { side:"client", name:"Blink + slide", title:"Blink, then slide", file:"ReplicatedStorage/Client/Movement/States/Dash",
+              text:"A 0.12 s linear blink with an afterimage and an FOV kick, then a 0.5 s eased slide with its animation, stepped just before the camera every frame." },
+            { side:"client", name:"Settle", title:"Back to what the player is doing", file:"ReplicatedStorage/Client/Movement/MovementController",
+              text:"When the dash ends, the machine asks what the player should be doing now and goes straight there: Idle, Walk, Sprint or Fall." }
+          ]
+        },
+        code: [
+          { id:"movement-sm", title:"One state machine class for everything", file:"ReplicatedStorage/Shared/Classes/StateMachine.luau",
+            about:"Movement and combat both use this class. A transition is refused if the new state has a lower priority or its Check says no; forced transitions skip both." },
+          { id:"movement-ctx", title:"Movement decides its own state", file:"ReplicatedStorage/Client/Movement/MovementController.luau",
+            about:"Any state can ask what the player should be doing. Speed is the base speed times every active multiplier, so sprint and combat lock stack instead of fighting." },
+          { id:"movement-dash", title:"A dash that never clips through walls", file:"ReplicatedStorage/Client/Movement/States/Dash.luau",
+            about:"Before moving, three rays look for walls along the dash. It is shortened to stop 2 studs before the nearest one, and cancelled if less than 4 studs are left." },
+          { id:"movement-kb", title:"Knockback the server can predict", file:"ServerScriptService/Services/Movement/ForcesService.luau",
+            about:"Knockback only counts if the attacker used an ability in the last 2 seconds. The server stops the push at walls and stores where the target will land, which teleport moves aim at." }
+        ]
+      } },
+    { label:"Abilities", slug:"ability", title:"Custom Ability", blurb:"Built from scratch on my custom state machine and animation systems.", tags:["Abilities","Combat","Transformation","VFX"],
       clips:[
         { title:"Ability demo", line:"A transformation ability with its own VFX.", src:"clips/ability-1.mp4" },
-      ] },
-    { label:"UI", title:"UI Scripting", blurb:"Modern, responsive interfaces with advanced UI tweening.", tags:["UI","Tweening","Animations"],
+      ],
+      details: {
+        summary: "Transform is the katana's ultimate: land hits to fill a meter, then power up for 20 seconds with a red lightning aura. The same aura system also drives the Counter stance.",
+        points: [
+          "Every hit that lands charges the meter: 6 for a basic hit, 8 to 15 for skills, 10 for a perfect parry. It's full at 100",
+          "Transformed for 20 s: 1.35× damage, unlimited stamina and skill cooldowns cut to 35%",
+          "Cooldowns can shrink, but never below the skill's own animation length",
+          "The server sets one attribute and every client builds the aura itself: body and blade aura, ground rings on the real floor, lightning strikes and a grey screen flash",
+          "Counter: a 0.5 s stance. Anything that hits you is stunned and you teleport behind it to strike back",
+          "Ends and resets cleanly on death or a weapon swap"
+        ],
+        stats: [ ["1.35×","damage while transformed"], ["20s","transform duration"], ["35%","skill cooldowns while transformed"], ["0.5s","counter stance window"] ],
+        flow: {
+          title: "Transform, from the first hit to the aura",
+          steps: [
+            { side:"server", name:"Charge", title:"Hits fill the meter", file:"ServerScriptService/Services/Combat/Transform",
+              text:"Each hit that lands calls Transform.OnHitLanded. The meter fills on the server and is synced to the player's HUD." },
+            { side:"client", name:"Ready", title:"The HUD says READY", file:"ReplicatedStorage/Client/UI/HUD/TransformMeterController",
+              text:"At 100 the meter pulses READY. Pressing the key any earlier is refused by the TransformReady gate on the server." },
+            { side:"server", name:"Activate", title:"One attribute flips", file:"ServerScriptService/Services/Combat/Transform",
+              text:"The server marks the player as transformed and sets the Transformed attribute on their character. That is the only thing it sends." },
+            { side:"all", name:"Aura", title:"Every client builds the aura", file:"ReplicatedStorage/Client/Effects/TransformVfxController",
+              text:"Each client sees the attribute change and builds the aura locally: body and blade aura, ground rings, lightning and a screen flash. No effects travel over the network." },
+            { side:"server", name:"Empowered", title:"Stronger for 20 seconds", file:"ServerScriptService/Services/Combat/Hits",
+              text:"While it lasts, Hits.Apply multiplies damage by 1.35, stamina stays full and skill cooldowns are scaled to 35%." },
+            { side:"server", name:"Drain", title:"Drain and reset", file:"ServerScriptService/Services/Combat/Transform",
+              text:"The meter drains from 100 to 0 over 20 seconds. At 0, on death or on a weapon swap, Reset clears everything and the aura goes away." }
+          ]
+        },
+        code: [
+          { id:"ability-cooldown", title:"Shorter cooldowns, with a floor", file:"ServerScriptService/Services/Combat/Transform.luau",
+            about:"While transformed, skill cooldowns are scaled down, except Transform itself. CooldownManager never lets a cooldown be shorter than the skill's animation." },
+          { id:"ability-meter", title:"The meter only fills on real hits", file:"ServerScriptService/Services/Combat/Transform.luau",
+            about:"OnHitLanded is called from the server's own hit code, so a client can't charge it. While active, the meter drains every Heartbeat until it resets." },
+          { id:"ability-counter", title:"A counter that beats every other move", file:"ServerScriptService/Services/Combat/Handlers/Counter.luau",
+            about:"When the stance catches a hit, the attacker gets the highest-priority stun and their teleports are locked, then the server picks a landing spot behind them." },
+          { id:"ability-vfx", title:"VFX driven by one attribute", file:"ReplicatedStorage/Client/Effects/TransformVfxController.luau",
+            about:"Every client watches the Transformed and Countering attributes. If both are set, the higher-priority profile wins, so a counter while transformed doesn't restart the aura." }
+        ]
+      } },
+    { label:"UI", slug:"ui", title:"UI Scripting", blurb:"Modern, responsive interfaces with advanced UI tweening.", tags:["UI","Tweening","Animations"],
       clips:[
         { title:"UI demo", line:"Responsive menus with advanced tweening.", src:"clips/ui-1.mp4" },
-      ] },
+      ],
+      details: {
+        summary: "A HUD that reads from the same data as the combat system. The ability bar builds itself from the weapon's stats and shows cooldowns in server time, so it never drifts.",
+        points: [
+          "The ability bar is built from WeaponStats: change weapon and the slots, names and key badges rebuild",
+          "Cooldowns arrive as a server timestamp, so the sweep and timer never drift from the server",
+          "Feedback on every press: a squash, a pop and flash when ready, and a red shake when you can't afford it",
+          "Transform meter with a charging gradient, a pulsing READY and a live countdown",
+          "Damage numbers arc out to alternating sides in six styles: normal, empowered, mark, parry, guard break and no stamina",
+          "A combo counter with total damage and a 2 s reset timer"
+        ],
+        stats: [ ["4","ability slots built from data"], ["6","damage number styles"], ["1","message per cooldown, no ticking"], ["2s","combo reset window"] ],
+        flow: {
+          title: "From a cooldown on the server to the sweep on screen",
+          steps: [
+            { side:"server", name:"Start", title:"The cooldown starts on the server", file:"ServerScriptService/Services/Cooldowns/CooldownManager",
+              text:"CombatService starts the cooldown in CooldownManager, measured on the server's clock." },
+            { side:"network", name:"Send once", title:"One message, not a countdown", file:"ServerScriptService/Services/Combat/CombatService",
+              text:"CooldownStarted carries when the skill will be ready, in server time, and how long the cooldown is. Nothing is sent while it counts down." },
+            { side:"client", name:"Cooling", title:"The slot greys out", file:"ReplicatedStorage/Client/UI/HUD/AbilityBarController",
+              text:"AbilityBarController greys the ring and the key badge, and shows the sweep and the timer." },
+            { side:"client", name:"Every frame", title:"Compare with server time", file:"ReplicatedStorage/Client/UI/HUD/AbilityBarController",
+              text:"On RenderStepped it compares the ready time with GetServerTimeNow and sizes the sweep, so lag can't stretch the cooldown." },
+            { side:"client", name:"Ready", title:"Pop and flash", file:"ReplicatedStorage/Client/UI/HUD/AbilityBarController",
+              text:"When the time is up, the slot pops back with a Back-eased scale and a white flash." }
+          ]
+        },
+        code: [
+          { id:"ui-cooldown", title:"Cooldowns in server time", file:"ReplicatedStorage/Client/UI/HUD/AbilityBarController.luau",
+            about:"The server sends the moment a skill will be ready. The bar compares that with the server clock every frame, so every client shows the same cooldown." },
+          { id:"ui-deny", title:"Can't afford it? The slot tells you", file:"ReplicatedStorage/Client/Combat/CombatController.luau",
+            about:"Before asking the server, the client checks the stamina cost. If it's too low, the slot flashes red and shakes instead of sending a request that would fail." },
+          { id:"ui-numbers", title:"Damage numbers on an arc", file:"ReplicatedStorage/Client/UI/CombatTextController.luau",
+            about:"Each number rises on a normalised arc and alternates sides, using the camera's right vector so it reads well from any angle." },
+          { id:"ui-meter", title:"A meter that predicts its own drain", file:"ReplicatedStorage/Client/UI/HUD/TransformMeterController.luau",
+            about:"The server sends the drain rate once. The client drains the bar itself every frame, so the countdown is smooth without a stream of updates." }
+        ]
+      } },
   ],
+  codebase: {   // the strip at the bottom of every system page. Empty items = hidden.
+    title: "One codebase behind all four systems",
+    items: [ ["10,700+","lines of Luau"], ["117","modules and scripts"], ["7 / 7","client remotes validated on the server"], ["31","services and controllers, booted in two phases"] ],
+    note: "Every snippet on these pages is copied from the real scripts, not rewritten for the site."
+  },
   brief: ["The system you need","Your game genre","Your deadline","Your budget"],   // Contact: the "Before you message" list
-  showRates: true,   // Set to false to hide the "Rates and terms" section and its menu link.
+  showRates: false,   // Set to false to hide the "Rates and terms" section and its link.
   rates: [
     ["Single feature (shop, rewards, pets)","$60 to $200","2 to 7 days"],
     ["Full system (combat, quests, progression)","$200 to $500","1 to 3 weeks"],
@@ -529,8 +1390,15 @@ const SITE = {
     ["Ongoing work","$15 per hour","Invoiced weekly"]
   ],
   terms: "Half upfront, half on delivery. Larger projects are paid by milestone. Scope and price are agreed in writing before I start.",
-  showReviews: false,   // Off until you have a real client quote: a placeholder review hurts trust more than no reviews. Paste the quote below, then set this to true.
-  reviews: [ { quote:"Paste a real quote from a client here.", who:"Client name, game name", link:"" } ],
+  reviewShots: [   // screenshots of what people said, sliding under Work. Upload them in a folder called reviews. 4 or more = two rows going opposite ways.
+    "reviews/review-1.png",
+    "reviews/review-2.png",
+  ],
+  showReviews: false,   // the older written-quote cards (below). Off because the screenshots above replace them. Only use real quotes, word for word.
+  reviews: [   // quote: their exact words. who: their name. on: what they were looking at. link: optional address of the message.
+    { quote:"System looks good with a good use of --!strict, using oop and good organisation", who:"Mazora", on:"Reviewing my code on Discord", link:"" },
+    { quote:"Looks really good. Good job so far!", who:"FestiveExtra", on:"On my Dash System progress update", link:"" },
+  ],
   contact: { discord:"urekmazino1827", discordId:"", email:"kmaraayush7876@gmail.com", devforum:"", roblox:"" },   // discordId is optional: your numeric Discord user ID adds an "Open Discord" link
   updated: "Nov 2026"
 };
@@ -549,26 +1417,9 @@ const I={
   right:svg(14,14,'<path d="M2 7h10M7.5 2.5 12 7l-4.5 4.5"/>'),
   close:svg(14,14,'<path d="M2 2l10 10M12 2 2 12" stroke-linecap="round"/>'),
   play:svg(12,14,'<path d="M0 0l12 7-12 7z"/>','fill="currentColor"'),
+  file:svg(14,14,'<path d="M3 1.5h5l3 3v8H3z"/><path d="M8 1.5v3h3"/>','fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"'),
   mute:svg(16,14,'<path d="M1 5h3l4-3.5v11L4 9H1z" fill="currentColor" stroke="none"/><path d="m11 5 4 4m0-4-4 4" stroke-width="1.6" stroke-linecap="round"/>').replace("<svg ",'<svg class="ic-off" '),
   vol:svg(16,14,'<path d="M1 5h3l4-3.5v11L4 9H1z" fill="currentColor" stroke="none"/><path d="M10.5 4.8a3.2 3.2 0 0 1 0 4.4M12.6 3a5.6 5.6 0 0 1 0 8" stroke-width="1.5" stroke-linecap="round"/>').replace("<svg ",'<svg class="ic-on" ')
-};
-/* line icons: the first seven are for systems (icon: in a project), the rest for the side menu */
-const ic=d=>svg(24,24,d,'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"');
-const IC={
-  sword:ic('<path d="M4 4h3l9.5 9.5-3 3L4 7z"/><path d="m11.5 18.5 7-7M16 16l4 4"/>'),
-  move:ic('<path d="m4 6 6 6-6 6M13 6l6 6-6 6"/>'),
-  spark:ic('<path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>'),
-  ui:ic('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18M7.5 14.5h5"/>'),
-  data:ic('<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/>'),
-  shield:ic('<path d="m12 3 7.5 3v5.5c0 4.6-3.1 8.2-7.5 9.5-4.4-1.3-7.5-4.9-7.5-9.5V6z"/>'),
-  code:ic('<path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/>'),
-  home:ic('<path d="m4 11 8-7 8 7v8.5H14.5v-6h-5v6H4z"/>'),
-  bolt:ic('<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>'),
-  tag:ic('<path d="M4 4h7l9 9-7 7-9-9z"/><path d="M8 8h.01"/>'),
-  chat:ic('<path d="M4 5h16v11H9l-5 4z"/>'),
-  mail:ic('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/>'),
-  film:ic('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/>'),
-  hire:ic('<path d="M5 19 19 5M8 5h11v11"/>')
 };
 const LOGO=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M26 4h14L28 60H14z" fill="var(--accent)"/><path d="M46 4h6L40 60h-6z" fill="var(--text)"/></svg>`;
 
@@ -583,34 +1434,149 @@ const placeholder=S.name==="Your Name";
 const status=S.available?"Currently available for work":"Fully booked right now";
 const points=v=>Array.isArray(v)?v:String(v||"").split(",").map(x=>x.trim()).filter(Boolean);
 const tags=list=>list&&list.length?`<ul class="tags">${list.map(t=>`<li>${e(t)}</li>`).join("")}</ul>`:"";
-
-/* which icon a system gets when it has no icon: of its own */
-const guess=p=>{
-  const t=`${p.label||""} ${p.title||""}`.toLowerCase();
-  return /combat|weapon|sword|fight/.test(t)?"sword":/mov|dash|sprint|parkour/.test(t)?"move":/abilit|power|vfx|skill/.test(t)?"spark":/\bui\b|menu|hud|interface/.test(t)?"ui":/data|sav|stor/.test(t)?"data":/anti|cheat|secur/.test(t)?"shield":"";
-};
 const P=S.projects||[],nProj=P.length;
 const clipsOf=p=>(p.clips||[]).filter(c=>c&&(c.src||c.title));   /* empty entries are skipped */
-/* one video box. The file is only fetched when the box is about to scroll into view (see the clip script below). */
-const box=(c,p,lab,cls)=>{
+const COUNT=["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve"];
+const WK=Object.assign({label:"Selected work",title:["Selected","work."],intro:"",nav:"Work"},S.work||{});
+const wkTitle=Array.isArray(WK.title)?WK.title:[WK.title];
+const hasReviews=S.showReviews&&S.reviews&&S.reviews.length;
+
+/* each system's page: its address (#/combat), whether it has one, and the systems that do, in order */
+const slugOf=(p,i)=>String(p.slug||p.label||p.title||"system-"+(i+1)).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"system-"+(i+1);
+const hasPage=p=>!!(p.details&&typeof p.details==="object");
+const PAGED=P.map((p,i)=>({p,i,slug:slugOf(p,i)})).filter(x=>hasPage(x.p));
+const pageHref=(p,i)=>hasPage(p)?"#/"+slugOf(p,i):"";
+
+/* one video box. The file is only fetched when the box is about to scroll into view (see the clip script below).
+   href: clicking the clip opens that system's page instead of the big video. */
+const box=(c,p,lab,cls,href)=>{
   const name=c.title||p.title;
-  if(!c.src)return `<div class="media empty${cls?" "+cls:""}"><p class="msg">Clip coming soon</p></div>`;
-  return `<div class="media${cls?" "+cls:""}" data-src="${e(c.src)}" data-title="${e(name)}" data-kind="${e(p.title)}" data-line="${e(c.line||"")}"${c.poster?` data-poster="${e(c.poster)}"`:""}>
+  if(!c.src)return href?`<a class="media empty${cls?" "+cls:""}" href="${href}" aria-label="See how ${e(p.title)} works"><p class="msg">Clip coming soon</p></a>`:`<div class="media empty${cls?" "+cls:""}"><p class="msg">Clip coming soon</p></div>`;
+  return `<div class="media tilt${cls?" "+cls:""}" data-src="${e(c.src)}" data-title="${e(name)}" data-kind="${e(p.title)}" data-line="${e(c.line||"")}"${c.poster?` data-poster="${e(c.poster)}"`:""}>
     <video muted loop playsinline preload="none"${c.poster?` poster="${e(c.poster)}"`:""} aria-hidden="true" tabindex="-1"></video>
     ${lab?`<span class="lab">${e(lab)}</span>`:""}
-    <button class="zoom" type="button" data-open aria-label="Watch ${e(name)} with sound"><span class="badge" aria-hidden="true">${I.play}</span></button>
+    ${href
+      ?`<a class="zoom" href="${href}" aria-label="See how ${e(p.title)} works"></a>`
+      :`<button class="zoom" type="button" data-open aria-label="Watch ${e(name)} with sound"><span class="badge" aria-hidden="true">${I.play}</span></button>`}
+    <button class="mbtn snd" type="button" data-snd aria-pressed="false">${I.mute}${I.vol}<span>Sound off</span></button>
   </div>`;
 };
-/* one system section: heading, the main demo card, then the rest of its clips */
+/* one system block in Work: its main demo, then number, label, name, line, tags; then its other clips */
 const system=(p,i)=>{
-  const n=num(i),cl=clipsOf(p),[first,...rest]=cl;
+  const n=num(i),cl=clipsOf(p),[first,...rest]=cl,href=pageHref(p,i);
   return `<article class="sys" id="sys-${i+1}" aria-labelledby="sys-${i+1}-t">
-  <header class="sys-head"><div><span class="sys-ic" aria-hidden="true">${IC[p.icon]||IC[guess(p)]||n}</span><div><p class="eyebrow">System ${n}${p.label?` · ${e(p.label)}`:""}</p><h3 id="sys-${i+1}-t">${e(p.title)}</h3>${p.blurb?`<p class="blurb">${e(p.blurb)}</p>`:""}</div></div><span class="count">${cl.length} clip${cl.length===1?"":"s"}</span></header>
-  ${first?`<div class="feat card">${box(first,p,first.tag||"Main demo")}<div class="feat-body"><p class="eyebrow">Main demo</p><h4>${e(first.title||p.title)}</h4>${first.line?`<p class="blurb">${e(first.line)}</p>`:""}${tags(p.tags)}${first.src?`<button class="tlink" type="button" data-play="sys-${i+1}">Watch with sound ${I.right}</button>`:""}</div></div>`:""}
-  ${rest.length?`<ul class="grid">${rest.map((c,k)=>`<li class="tile card">${box(c,p,c.tag||p.label)}<div class="tile-body"><h4>${e(c.title||p.title)}</h4>${c.line?`<p class="blurb">${e(c.line)}</p>`:""}${c.src?`<button class="tlink" type="button" data-play="sys-${i+1}" data-k="${k+1}">Watch ${I.right}</button>`:""}</div></li>`).join("")}</ul>`:""}
+  ${first?box(first,p,first.tag||p.label||"Main demo","",href):`<div class="media empty"><p class="msg">Clip coming soon</p></div>`}
+  <div class="sys-body">
+    <span class="sys-n">${n}</span>
+    <div><p class="eyebrow">${e(p.label||"System "+n)}</p><h3 id="sys-${i+1}-t">${href?`<a href="${href}">${e(p.title)}</a>`:e(p.title)}</h3>${p.blurb?`<p class="blurb">${e(p.blurb)}</p>`:""}${tags(p.tags)}${href?`<a class="tlink" href="${href}">See how it's built ${I.right}</a>`:""}</div>
+    ${href?`<a class="sys-go" href="${href}" aria-label="See how ${e(p.title)} works">${I.up}</a>`
+      :first&&first.src?`<button class="sys-go" type="button" data-play="sys-${i+1}" aria-label="Watch ${e(p.title)} with sound">${I.up}</button>`:"<span></span>"}
+  </div>
+  ${rest.length?`<ul class="grid">${rest.map(c=>`<li class="tile card">${box(c,p,c.tag||p.label)}<div class="tile-body"><h4>${e(c.title||p.title)}</h4>${c.line?`<p class="blurb">${e(c.line)}</p>`:""}</div></li>`).join("")}</ul>`:""}
 </article>`;
 };
-/* background lines for the opening: about 30 curves that sweep from top left to bottom right and spread apart as they go */
+
+/* ---- Luau code for the system pages: read from the <script type="text/plain" id="code-..."> blocks, coloured here ---- */
+const snippetText=id=>{
+  const el=document.getElementById("code-"+id);
+  return el?el.textContent.replace(/^\s*\n/,"").replace(/\s+$/,""):"";
+};
+const KW=new Set("and break continue do else elseif end export false for function if in local nil not or repeat return then true type until while".split(" "));
+const BI=new Set("game workspace script task math string table os utf8 debug coroutine buffer Vector3 Vector2 CFrame Color3 ColorSequence NumberSequence NumberRange UDim UDim2 TweenInfo Enum Instance RaycastParams OverlapParams Font require pcall xpcall typeof tostring tonumber select setmetatable getmetatable ipairs pairs next rawget rawset warn print error assert self".split(" "));
+const TOKEN=/(--\[(=*)\[[\s\S]*?\]\2\]|--[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|\[(=*)\[[\s\S]*?\]\4\])|(\b0x[\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)/g;
+const highlight=code=>{
+  const lines=[[]];
+  const put=(text,cls)=>text.split("\n").forEach((part,k)=>{
+    if(k)lines.push([]);
+    if(part)lines[lines.length-1].push(cls?`<span class="${cls}">${e(part)}</span>`:e(part));
+  });
+  let last=0,m;
+  TOKEN.lastIndex=0;
+  while((m=TOKEN.exec(code))){
+    put(code.slice(last,m.index));
+    let cls="";
+    if(m[1])cls="tk-r";
+    else if(m[3])cls="tk-s";
+    else if(m[5])cls="tk-n";
+    else if(m[6]){
+      const w=m[6],after=code.slice(TOKEN.lastIndex).match(/^\s*(.)/),before=code[m.index-1];
+      cls=KW.has(w)?"tk-k":BI.has(w)&&before!=="."&&before!==":"?"tk-b":/^[A-Z][A-Z0-9_]{2,}$/.test(w)?"tk-c":after&&/[("{`]/.test(after[1])?"tk-f":"";
+    }
+    put(m[0],cls);
+    last=TOKEN.lastIndex;
+  }
+  put(code.slice(last));
+  return lines.map(l=>`<span class="ln">${l.join("")||" "}</span>`);
+};
+const CLIP_AT=26;   /* longer snippets start folded, with "Show all" */
+const codeCard=c=>{
+  const text=snippetText(c.id);
+  if(!text)return "";
+  const lines=highlight(text),long=lines.length>CLIP_AT+4;
+  return `<figure class="code card">
+    <figcaption class="code-h"><h3>${e(c.title||"")}</h3>${c.about?`<p class="blurb">${e(c.about)}</p>`:""}</figcaption>
+    <div class="code-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-f">${e(c.file||"")}</span><button class="copy" type="button" data-copy-code="${e(c.id)}">Copy</button></div>
+    <pre class="code-pre${long?" clip":""}" tabindex="0" aria-label="${e(c.title||"Code")}"><code>${lines.join("")}</code></pre>
+    ${long?`<button class="code-more" type="button" aria-expanded="false">Show all ${lines.length} lines</button>`:""}
+  </figure>`;
+};
+
+/* ---- one system's page ---- */
+const SIDES={client:"Client",network:"Network",server:"Server",all:"All clients"};
+const page=(x,k)=>{
+  const {p,i,slug}=x,d=p.details,n=num(i),cl=clipsOf(p),first=cl.find(c=>c.src)||cl[0],rest=cl.filter(c=>c!==first);
+  const prev=PAGED[k-1],next=PAGED[k+1],flow=d.flow||{},steps=(flow.steps||[]).filter(Boolean),CB=S.codebase||{};
+  return `<article class="dp" id="dp-${slug}" hidden aria-labelledby="dp-${slug}-t">
+  <section class="dp-hero">
+    <div class="dp-bg" aria-hidden="true">${waves()}${first&&first.src?`<video muted loop playsinline preload="none" data-src="${e(first.src)}"${first.poster?` poster="${e(first.poster)}"`:""} tabindex="-1"></video>`:""}</div>
+    <div class="hshade" aria-hidden="true"></div>
+    <div class="wrap">
+      <a class="tlink back" href="#sys-${i+1}">${I.right} All systems</a>
+      <p class="eyebrow">System ${n}${p.label?` · ${e(p.label)}`:""}</p>
+      <h1 class="dp-t" id="dp-${slug}-t" tabindex="-1">${e(p.title)}</h1>
+      ${d.summary||p.blurb?`<p class="hero-intro">${e(d.summary||p.blurb)}</p>`:""}
+      ${tags(p.tags)}
+      <div class="actions">${first&&first.src?`<button class="btn" type="button" data-play="dp-${slug}">Watch the demo ${I.play}</button>`:""}<a class="btn ghost" href="#contact">Hire me for this ${I.up}</a></div>
+    </div>
+    <button class="dp-cue" type="button" data-cue>Scroll down for the details<span class="cue-ar" aria-hidden="true">${I.down}</span></button>
+  </section>
+  <div class="wrap">
+    <section class="dp-sec" aria-label="Overview">
+      <div class="dp-ov">
+        <div>${first?box(first,p,first.tag||"Main demo"):""}${rest.length?`<ul class="grid">${rest.map(c=>`<li class="tile card">${box(c,p,c.tag||p.label)}<div class="tile-body"><h4>${e(c.title||p.title)}</h4>${c.line?`<p class="blurb">${e(c.line)}</p>`:""}</div></li>`).join("")}</ul>`:""}</div>
+        ${d.points&&d.points.length?`<div class="dp-what"><p class="eyebrow">What it does</p><ul class="pts">${points(d.points).map(t=>`<li>${e(t)}</li>`).join("")}</ul></div>`:""}
+      </div>
+      ${d.stats&&d.stats.length?`<ul class="dp-stats">${d.stats.map(t=>`<li><b>${e(t[0])}</b><span>${e(t[1])}</span></li>`).join("")}</ul>`:""}
+    </section>
+    ${steps.length?`<section class="dp-sec" aria-labelledby="fl-${slug}">
+      <div class="shead"><p class="eyebrow">How it works</p><h2 id="fl-${slug}">${e(flow.title||"How it works")}</h2><p class="lede">${e(flow.intro||"Click a step to see what happens there, and which script does it.")}</p></div>
+      <div class="flow card" data-flow>
+        <ol class="fl-steps">${steps.map((st,j)=>`${j?`<li class="fl-link" aria-hidden="true"><i style="animation-delay:${(j*.3).toFixed(1)}s"></i></li>`:""}<li class="fl-step"><button class="fl-node" type="button" data-step="${j}" aria-pressed="false"><span class="fl-side s-${e(st.side||"server")}">${e(SIDES[st.side]||st.side||"Server")}</span><b>${num(j)}</b><strong>${e(st.name||st.title||"")}</strong></button></li>`).join("")}</ol>
+        ${steps.map((st,j)=>`<div class="fl-pane" data-pane="${j}"${j?" hidden":""}>
+          <div>
+            <p class="eyebrow">Step ${num(j)} of ${num(steps.length-1)} · ${e(SIDES[st.side]||st.side||"Server")}</p>
+            <h3>${e(st.title||st.name||"")}</h3>
+            ${st.text?`<p class="blurb">${e(st.text)}</p>`:""}
+            ${st.chips&&st.chips.length?`<ol class="fl-chips">${st.chips.map((c,q)=>`<li><b>${q+1}</b>${e(c)}</li>`).join("")}</ol>`:""}
+            ${st.file?`<p class="fl-file">${I.file}${e(st.file)}</p>`:""}
+          </div>
+          <div class="fl-nav"><button type="button" data-fl="-1" aria-label="Previous step">${I.right}</button><button type="button" data-fl="1" aria-label="Next step">${I.right}</button></div>
+        </div>`).join("")}
+      </div>
+    </section>`:""}
+    ${d.code&&d.code.length?`<section class="dp-sec" aria-labelledby="cd-${slug}">
+      <div class="shead"><p class="eyebrow">Code</p><h2 id="cd-${slug}">From the <em>real source.</em></h2><p class="lede">Excerpts from the scripts behind this system, exactly as they are in the game.</p></div>
+      <div class="codes">${d.code.map(codeCard).join("")}</div>
+    </section>`:""}
+    ${CB.items&&CB.items.length?`<section class="dp-sec"><div class="cb card"><div><p class="eyebrow">Under the hood</p><h3>${e(CB.title||"")}</h3>${CB.note?`<p class="blurb">${e(CB.note)}</p>`:""}</div><ul>${CB.items.map(t=>`<li><b>${e(t[0])}</b><span>${e(t[1])}</span></li>`).join("")}</ul></div></section>`:""}
+    <nav class="dp-next" aria-label="Other systems">
+      ${prev?`<a class="card pv" href="#/${prev.slug}"><small>${I.right} Previous system</small><b>${e(prev.p.title)}</b></a>`:""}
+      ${next?`<a class="card nx" href="#/${next.slug}"><small>Next system ${I.right}</small><b>${e(next.p.title)}</b></a>`:`<a class="card nx" href="#work"><small>All systems ${I.right}</small><b>Back to my work</b></a>`}
+    </nav>
+  </div>
+</article>`;
+};
+/* curved lines behind the opening, only seen if no background clip loads */
 const waves=()=>{
   let d="";
   for(let i=0;i<30;i++){
@@ -619,94 +1585,91 @@ const waves=()=>{
   }
   return `<svg class="waves" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">${d}</svg>`;
 };
-const accent=t=>e(t).replace(/\*([^*]+)\*/g,"<em>$1</em>");   /* *word* -> red word */
-const COUNT=["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve"];
-const WK=Object.assign({label:"Selected work",title:["Selected","work."],intro:""},S.work||{});
-const wkTitle=Array.isArray(WK.title)?WK.title:[WK.title];
-const hasReviews=S.showReviews&&S.reviews&&S.reviews.length;
+/* the clips behind the opening */
+const BGL=(S.background&&S.background.clips&&S.background.clips.length)
+  ?S.background.clips.filter(c=>c&&c.src).map(c=>({src:c.src,title:c.title||"",poster:c.poster||"",line:c.line||"",sys:-1}))
+  :P.map((p,i)=>{const c=clipsOf(p).find(x=>x.src);return c?{src:c.src,title:p.title,poster:c.poster||"",line:c.line||"",sys:i}:null}).filter(Boolean);
 const kv=(k,v,copy)=>`<div><dt>${k}</dt><dd>${v}</dd>${copy?`<button class="copy" type="button" data-copy="${e(copy)}">Copy</button>`:""}</div>`;
 const ext=(u,t)=>`<a class="tlink" href="${e(url(u))}" target="_blank" rel="noopener">${t} ${I.up}</a>`;
 const head=(label,title,lede)=>`<div class="shead"><p class="eyebrow">${label}</p><h2>${title}</h2>${lede?`<p class="lede">${lede}</p>`:""}</div>`;
-const navLink=(id,name,icon,right)=>`<li><a href="#${id}" data-t="${id}">${IC[icon]||icon}<span>${name}</span><small>${right}</small></a></li>`;
-/* the side menu, like Sufi's: Overview, then one WORK item that opens into your systems, then the other sections, then Hire me */
-let sn=1;
-const NAV=`<ul>${navLink("top","Overview","home",num(0))}</ul>
-${nProj?`<p class="grp">Work</p><ul><li class="wgrp"><a href="#work" data-t="work">${IC.film}<span>${e(WK.nav||"Systems")}</span>${svg(12,12,'<path d="m3 4.5 3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/>').replace("<svg ",'<svg class="chev" ')}<small>${nProj}</small></a>
-  <div class="subwrap"><div><ul class="sub">${P.map((p,i)=>`<li><a href="#sys-${i+1}" class="sl"><i class="sdot"></i><span>${e(p.title)}</span></a></li>`).join("")}</ul></div></div></li></ul><hr>`:""}
-<ul>
-  ${navLink("skills","Capabilities","bolt",num(sn++))}
-  ${S.showRates?navLink("rates","Rates","tag",num(sn++)):""}
-  ${hasReviews?navLink("reviews","Reviews","chat",S.reviews.length):""}
-  ${navLink("contact","Contact","mail",num(sn++))}
-</ul>
-<hr>
-<ul>
-  <li><a href="#contact">${IC.chat}<span>Hire me</span><small>${I.up}</small></a></li>
-</ul>`;
+const chips=String(S.roles||"").split(/[·,|]/).map(x=>x.trim()).filter(Boolean);
+/* marquee rows: each half repeated until it is wide enough, then doubled so the loop is seamless */
+const mqRows=(S.marquee&&S.marquee.length?S.marquee:[(S.pillars||[]).map(p=>p[0])]).map(r=>points(r)).filter(r=>r.length);
+const mqRow=(r,k)=>{let h=[];while(h.length<12)h=h.concat(r);return `<ul class="mq-row${k%2?" rev":""}">${h.map(t=>`<li>${e(t)}</li>`).join("")}${h.map(t=>`<li aria-hidden="true">${e(t)}</li>`).join("")}</ul>`};
+const HT=(Array.isArray(S.heroTitle)&&S.heroTitle.length?S.heroTitle:[S.role]).map(String);
+const SHOTS=(S.reviewShots||[]).filter(Boolean);
+const NAVL=[nProj?["work",WK.nav||"Work"]:null,SHOTS.length?["reviews","Reviews"]:null,["skills","Capabilities"],S.showRates?["rates","Rates"]:null,hasReviews&&!SHOTS.length?["reviews","Reviews"]:null,["contact","Contact"]].filter(Boolean);
 
 document.title=`${S.name} - ${S.role}`;
 document.getElementById("app").innerHTML=`
+<div class="prog" id="prog" aria-hidden="true"></div>
 ${placeholder?`<div class="notice">Placeholder content. Edit the SITE block in index.html before you publish.</div>`:""}
-<div class="shell">
-<aside class="side card" aria-label="About ${e(S.name)}">
-  <div class="side-top">
-    <a class="brand" href="#top" aria-label="${e(S.name)}, back to top"><span class="logo">${S.avatar?`<img src="${e(S.avatar)}" alt="">`:LOGO}</span><span class="who"><b>${e(S.name)}</b><small>${e(S.role)}${S.roles?` · ${e(S.roles)}`:""}</small></span></a>
-    <dl class="facts">
-      <div><dt>Availability</dt><dd><i class="dot"></i>${S.available?"Open for work":"Fully booked"}</dd></div>
-      ${S.reply?`<div><dt>Reply time</dt><dd>${e(S.reply)}</dd></div>`:""}
-      ${S.years?`<div><dt>Experience</dt><dd>${e(S.years)}</dd></div>`:""}
-    </dl>
-  </div>
-  <nav class="snav" aria-label="Sections">${NAV}</nav>
-  <p class="side-foot">Every clip on this page is from my own builds. Last updated ${e(S.updated)}.</p>
-</aside>
-<div class="main">
-<header class="top"><div class="bar">
-  <div class="crumb"><a class="mbrand" href="#top" aria-label="${e(S.name)}, back to top">${LOGO}<b>${e(S.name)}</b></a><p class="path"><span>${e(String(S.name).toLowerCase())}</span><i>/</i><b id="crumb">Overview</b></p></div>
-  <div class="tbtns">${nProj?`<a class="tb wk" href="#work">View work</a>`:""}<a class="tb go" href="#contact">Hire me ${I.up}</a></div>
+<header class="nav"><div class="wrap nav-in">
+  <a class="brand" href="#top" aria-label="${e(S.name)}, back to top"><span class="logo">${S.avatar?`<img src="${e(S.avatar)}" alt="">`:LOGO}</span><span class="who"><b>${e(S.name)}</b><small>${e(S.role)}</small></span></a>
+  <nav class="links" aria-label="Sections">${NAVL.map(([id,t])=>`<a href="#${id}" data-t="${id}">${e(t)}</a>`).join("")}</nav>
+  <div class="tbtns">${nProj?`<a class="tb wk" href="#work">${e(WK.nav||"Work")}</a>`:""}<a class="tb go" href="#contact">Hire me ${I.up}</a></div>
 </div></header>
-<main>
-<section class="hero card" id="top" data-spy="Overview">
-  ${waves()}
-  <p class="open-pill"><i class="dot"></i>${S.available?"Open for commissions":"Fully booked right now"}</p>
-  <h1 class="hello">${S.headline?accent(S.headline):e(S.role)}</h1>
-  ${S.intro?`<p class="hero-intro">${e(S.intro)}</p>`:""}
-  <div class="actions">${nProj?`<a class="btn" href="#work">See my work ${I.down}</a>`:""}<a class="btn ghost" href="#contact">Hire me ${I.up}</a></div>
-  ${S.reel&&S.reel.src?`<div class="reel-wrap">
-    <div class="reel-head"><h2><span class="pi" aria-hidden="true">${I.play}</span>${e(S.reel.label||"Showreel")}</h2>${S.reel.title?`<p>${e(S.reel.title)}</p>`:""}</div>
-    <div class="media reel" data-src="${e(S.reel.src)}" data-title="Showreel" data-kind="${e(S.name)}"${S.reel.poster?` data-poster="${e(S.reel.poster)}"`:""}>
-      <video muted loop playsinline preload="metadata"${S.reel.poster?` poster="${e(S.reel.poster)}"`:""} aria-hidden="true" tabindex="-1"></video>
-      <span class="lab">Highlights</span>
-      <button class="zoom" type="button" data-sound aria-label="Showreel: turn sound on"><span class="badge" aria-hidden="true">${I.play}</span></button>
-      <span class="sndtag" aria-hidden="true">${I.mute}${I.vol}<span>Sound off</span></span>
+<main id="home">
+<section class="hero${BGL.length?"":" novid"}" id="top" data-spy="top">
+  <div class="hbg" aria-hidden="true"><div class="hpar">${waves()}${BGL.map(b=>`<video class="hv" muted playsinline preload="none"${b.poster?` poster="${e(b.poster)}"`:""} tabindex="-1"></video>`).join("")}</div></div>
+  <div class="hshade" aria-hidden="true"></div>
+  <div class="wrap hin">
+    <div class="hcopy">
+      ${S.eyebrow?`<p class="eyebrow">${e(S.eyebrow)}</p>`:""}
+      <h1 class="hname"><span>${e(HT[0])}</span>${HT[1]?`<em>${e(HT[1])}</em>`:""}</h1>
+      ${chips.length?`<ul class="hchips">${chips.map(c=>`<li>${e(c)}</li>`).join("")}</ul>`:""}
+      ${S.intro?`<p class="hero-intro">${e(S.intro)}</p>`:""}
+      <div class="actions">${nProj?`<a class="btn" href="#work">See my work ${I.down}</a>`:""}<a class="btn ghost" href="#contact">Hire me ${I.up}</a></div>
+      ${S.stats&&S.stats.length
+        ?`<ul class="stats">${S.stats.map(t=>`<li><b>${t[0]==="#"?nProj:e(t[0])}</b><span>${e(t[1])}</span></li>`).join("")}</ul>`
+        :`<ul class="hfacts"><li><i class="dot"></i><b>${S.available?"Open for commissions":"Fully booked right now"}</b></li>${S.reply?`<li>Reply <b>${e(S.reply)}</b></li>`:""}${S.years?`<li>Roblox experience <b>${e(S.years)}</b></li>`:""}</ul>`}
     </div>
-    <p class="reel-cap">${S.reel.line?`${e(S.reel.line)} `:""}<a href="#work">See all my work ${I.down}</a> <i>·</i> <b>Click the video for sound</b></p>
-  </div>`:""}
+    ${BGL.length?`<div class="now" aria-live="off">
+      <small>Now showing</small>
+      <b id="now-t">${e(BGL[0].title)}</b>
+      <button class="tlink" type="button" id="now-w">Watch with sound ${I.right}</button>
+      ${BGL.length>1?`<div class="ticks">${BGL.map((b,k)=>`<button type="button" data-tick="${k}" aria-label="Show ${e(b.title||"clip "+(k+1))}"></button>`).join("")}</div>`:""}
+    </div>`:""}
+  </div>
 </section>
-${S.stats&&S.stats.length?`<ul class="stats">${S.stats.map(t=>`<li class="stat card"><b>${t[0]==="#"?nProj:e(t[0])}</b><span>${e(t[1])}</span></li>`).join("")}</ul>`:""}
-${nProj?`<section class="sec" id="work" data-spy="Work" aria-labelledby="work-title">
-  <div class="shead"><p class="eyebrow">${e(WK.label)}</p><h2 id="work-title">${e(wkTitle[0])}${wkTitle[1]?` <em>${e(wkTitle[1])}</em>`:""}</h2><p class="lede"><b>${nProj<=12?COUNT[nProj]:nProj} system${nProj===1?"":"s"}.</b> ${e(WK.intro)}</p></div>
-  ${nProj>1?`<div class="tlband"><ol class="tl${nProj>5?" many":""}" aria-label="Systems">${P.map((p,i)=>{const k=clipsOf(p).length;return `<li${i?"":' class="cur"'}><a href="#sys-${i+1}"><i class="node"></i><span class="txt"><b>${e(p.title)}</b><small>${k} clip${k===1?"":"s"}</small></span></a></li>`}).join("")}</ol></div>`:""}
-  ${P.map(system).join("")}
-  ${S.ask?`<div class="ask card"><div><h3>${e(S.ask.title)}</h3>${S.ask.line?`<p>${e(S.ask.line)}</p>`:""}</div><div class="actions"><a class="btn" href="#contact">Start a project ${I.up}</a><a class="btn ghost" href="#skills">See capabilities ${I.down}</a></div></div>`:""}
+<div class="wrap">
+${nProj?`<section class="sec" id="work" data-spy="work" aria-labelledby="work-title">
+  <div class="work">
+    <div class="wside">
+      <p class="eyebrow">01 / ${e(WK.label)}</p>
+      <h2 id="work-title">${e(wkTitle[0])}${wkTitle[1]?` <em>${e(wkTitle[1])}</em>`:""}</h2>
+      <p class="lede"><b>${nProj<=12?COUNT[nProj]:nProj} system${nProj===1?"":"s"}.</b> ${e(WK.intro)}</p>
+      ${nProj>1?`<p class="wcount"><b id="wc">01</b><i id="wbar"></i><span>${num(nProj-1)}</span></p>
+      <ol class="wlist">${P.map((p,i)=>`<li${i?"":' class="cur"'}><a href="#sys-${i+1}"><span>${num(i)}</span>${e(p.title)}</a></li>`).join("")}</ol>`:""}
+      <a class="tlink" href="#contact">Start a project ${I.up}</a>
+    </div>
+    <div class="syslist">${P.map(system).join("")}</div>
+  </div>
 </section>`:""}
-<section class="sec" id="skills" data-spy="Capabilities">
+</div>
+${SHOTS.length?`<section class="sec rv" id="reviews" data-spy="reviews" aria-labelledby="rv-t">
+  <div class="wrap"><div class="shead"><p class="eyebrow">Reviews</p><h2 id="rv-t">What people <em>say.</em></h2><p class="lede">Real messages from other developers about my work. Hover to pause.</p></div></div>
+  <div class="mq rvq">${(SHOTS.length>=4?[SHOTS.filter((_,k)=>k%2===0),SHOTS.filter((_,k)=>k%2===1)]:[SHOTS]).map((row,r)=>{let h=[];while(h.length<8)h=h.concat(row);return `<ul class="mq-row rv-row${r?"":" rev"}">${h.map((src,k)=>`<li${k>=row.length?' aria-hidden="true"':""}><img src="${e(src)}" alt="${k<row.length?"Screenshot of a message about my work":""}" decoding="async"></li>`).join("")}${h.map(src=>`<li aria-hidden="true"><img src="${e(src)}" alt="" decoding="async"></li>`).join("")}</ul>`}).join("")}</div>
+</section>`:mqRows.length?`<div class="mq" aria-label="What I build">${mqRows.map(mqRow).join("")}</div>`:""}
+<div class="wrap">
+${S.ask?`<div class="ask card"><div><h3>${e(S.ask.title)}</h3>${S.ask.line?`<p>${e(S.ask.line)}</p>`:""}</div><div class="actions"><a class="btn" href="#contact">Start a project ${I.up}</a><a class="btn ghost" href="#skills">See capabilities ${I.down}</a></div></div>`:""}
+<section class="sec" id="skills" data-spy="skills">
   ${head("Capabilities","What I can build")}
   <ul class="pillars">${(S.pillars||[]).map((p,i)=>`<li class="pillar"><span class="n">${num(i)}</span><h3>${e(p[0])}</h3><ul class="pts">${points(p[1]).map(t=>`<li>${e(t)}</li>`).join("")}</ul></li>`).join("")}</ul>
 </section>
-${S.showRates?`<section class="sec" id="rates" data-spy="Rates">
+${S.showRates?`<section class="sec" id="rates" data-spy="rates">
   ${head("Rates","Rates and terms","Prices up front so you can check the budget before messaging me.")}
   <div class="tw card"><table><thead><tr><th class="caps" scope="col">Job</th><th class="caps" scope="col">Price</th><th class="caps" scope="col">Turnaround</th></tr></thead><tbody>${(S.rates||[]).map(r=>`<tr><td data-label="Job">${e(r[0])}</td><td class="price" data-label="Price">${e(r[1])}</td><td data-label="Turnaround">${e(r[2])}</td></tr>`).join("")}</tbody></table></div>
   <p class="terms">${e(S.terms)}</p>
 </section>`:""}
-${hasReviews?`<section class="sec" id="reviews" data-spy="Reviews">
-  ${head("Reviews","Client reviews")}
-  <div class="quotes">${S.reviews.map(r=>`<blockquote class="card"><p>${e(r.quote)}</p><footer>${r.link?`<a href="${e(url(r.link))}" target="_blank" rel="noopener">${e(r.who)}</a>`:e(r.who)}</footer></blockquote>`).join("")}</div>
+${hasReviews&&!SHOTS.length?`<section class="sec" id="reviews" data-spy="reviews">
+  ${head("Reviews","What people <em>say.</em>","What other developers said after looking at my code.")}
+  <div class="quotes">${S.reviews.map(r=>`<blockquote class="card"><span class="qm" aria-hidden="true">“</span><p>${e(r.quote)}</p><footer><span class="qa" aria-hidden="true">${e(String(r.who||"?").charAt(0))}</span><span><b>${r.link?`<a href="${e(url(r.link))}" target="_blank" rel="noopener">${e(r.who)}</a>`:e(r.who)}</b>${r.on?`<small>${e(r.on)}</small>`:""}</span></footer></blockquote>`).join("")}</div>
 </section>`:""}
-<section class="sec" id="contact" data-spy="Contact">
+<section class="sec" id="contact" data-spy="contact">
   ${head("Contact","Start a project","Send me the details and I’ll reply with a price and timeline.")}
   <div class="cgrid">
-    <div class="cc card">
+    <div class="cc card tilt">
       <h3>Reach me</h3>
       <dl class="kv">
         ${C.email?kv("Email",`<a href="mailto:${e(C.email)}">${e(C.email)}</a>`,C.email):""}
@@ -720,21 +1683,21 @@ ${hasReviews?`<section class="sec" id="reviews" data-spy="Reviews">
       ${C.email?`<a class="btn" href="mailto:${e(C.email)}?subject=Project%20enquiry">Start a project ${I.up}</a>`:""}
       <p class="status caps"><i class="dot"></i>${e(status)}</p>
     </div>
-    <div class="cc card">
+    <div class="cc card tilt">
       ${S.brief&&S.brief.length?`<h3>Before you message</h3><dl class="kv">${S.brief.map(b=>kv("Include",e(b))).join("")}</dl>`:""}
       <h3>Good to know</h3>
       <dl class="kv">
         ${S.payment?kv("Payment",e(S.payment)):""}
-        ${S.years?kv("Experience",e(S.years)):""}
+        ${S.years?kv("Experience",e(S.years)+" on Roblox"):""}
+        ${S.otherExp?kv("Also",e(S.otherExp)):""}
       </dl>
     </div>
   </div>
 </section>
+</div>
 </main>
-<footer class="site"><span>${e(S.name)}, ${e(S.role)}.</span><a href="#top">Back to top ${I.top}</a></footer>
-</div>
-</div>
-${nProj?`<div class="cue" id="cue"><a href="#work">Scroll to see my work<span class="cue-ar">${I.down}</span></a></div>`:""}
+<div id="pages">${PAGED.map(page).join("")}</div>
+<div class="wrap"><footer class="site"><span>${e(S.name)}, ${e(S.role)}. Every clip on this page is from my own builds. Last updated ${e(S.updated)}.</span><a href="#top" data-top>Back to top ${I.top}</a></footer></div>
 <dialog class="lb" id="lb" aria-labelledby="lb-title"><div class="lb-box">
   <button class="lb-x" type="button" aria-label="Close video" autofocus>${I.close}</button>
   <div class="lb-in">
@@ -752,94 +1715,108 @@ ${nProj?`<div class="cue" id="cue"><a href="#work">Scroll to see my work<span cl
 const cs=getComputedStyle(document.documentElement),css=n=>cs.getPropertyValue(n).trim();
 document.querySelector("meta[name=theme-color]").content=css("--bg");
 document.querySelector("link[rel=icon]").href="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M26 4h14L28 60H14z" fill="${css("--accent")}"/><path d="M46 4h6L40 60h-6z" fill="${css("--accent")}"/></svg>`);
+const REDUCED=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* the Copy buttons in Contact */
 const say=t=>{const l=document.getElementById("live");l.textContent="";setTimeout(()=>l.textContent=t,50)};
 const copyText=t=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()});
 document.addEventListener("click",ev=>{
-  const c=ev.target.closest("[data-copy]");
-  if(c&&c.textContent!=="Copied"){const t=c.textContent;copyText(c.dataset.copy).then(()=>{c.textContent="Copied";say("Copied");setTimeout(()=>c.textContent=t,1600)})}
+  const c=ev.target.closest("[data-copy],[data-copy-code]");
+  if(c&&c.textContent!=="Copied"){
+    const t=c.textContent,text=c.dataset.copyCode?snippetText(c.dataset.copyCode):c.dataset.copy;
+    copyText(text).then(()=>{c.textContent="Copied";say("Copied");setTimeout(()=>c.textContent=t,1600)});
+  }
+  const more=ev.target.closest(".code-more");   /* "Show all N lines" under a long snippet */
+  if(more){
+    const pre=more.previousElementSibling,open=more.getAttribute("aria-expanded")!=="true";
+    pre.classList.toggle("clip",!open);
+    more.setAttribute("aria-expanded",open);
+    more.textContent=open?"Show less":`Show all ${pre.querySelectorAll(".ln").length} lines`;
+    if(!open)pre.closest(".code").scrollIntoView({block:"nearest",behavior:"smooth"});
+  }
 });
 
-/* While you scroll: light the right item in the side menu (in Work, the system you're on), name it in the top bar, and move the systems line.
-   A section counts as current once its top passes 40% of the way down the screen; a system once its top passes the middle. */
+/* which system page is open (null = the main page). Set by the router at the bottom. */
+const ROUTE={cur:null,bg:null};
+
+/* While you scroll: fill the progress line, light the right pill in the top bar, and move the Work counter and list.
+   A section counts as current once its top passes 40% of the way down the screen; a system once its top passes 55%. */
 (()=>{
-  const root=document.documentElement;
-  const secs=[...document.querySelectorAll("[data-spy]")],links=[...document.querySelectorAll(".snav a[data-t]")],crumb=document.getElementById("crumb");
-  const sys=[...document.querySelectorAll(".sys")],steps=[...document.querySelectorAll(".tl li")];
-  const grp=document.querySelector(".wgrp"),sub=document.querySelector(".sub"),subs=[...document.querySelectorAll(".sub a")];
+  const root=document.documentElement,prog=document.getElementById("prog");
+  const secs=[...document.querySelectorAll("[data-spy]")],links=[...document.querySelectorAll(".links a")];
+  const sys=[...document.querySelectorAll(".sys")],items=[...document.querySelectorAll(".wlist li")];
+  const wc=document.getElementById("wc"),wbar=document.getElementById("wbar");
   let target="",cur=-1,queued=false;
   const update=()=>{
     queued=false;
-    root.classList.toggle("scrolled",scrollY>8);
-    /* systems line */
-    let i=0;
+    root.classList.toggle("scrolled",scrollY>10);
+    const max=root.scrollHeight-innerHeight;
+    prog.style.setProperty("--sp",(max>0?Math.min(1,scrollY/max):0).toFixed(4));
+    if(ROUTE.cur){   /* on a system page: Work stays lit in the top bar */
+      if(target!=="#page"){target="#page";links.forEach(a=>{if(a.dataset.t==="work")a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")})}
+      return;
+    }
     if(sys.length){
-      const line=innerHeight*.5,tops=sys.map(el=>el.getBoundingClientRect().top);
-      tops.forEach((t,k)=>{if(t<line)i=k});
-      steps.forEach((li,k)=>{
-        /* how far through system k you are: 0 before it, 1 after it, in between while it is the current one */
-        const p=k<i?1:k>i||k===tops.length-1?0:Math.max(0,Math.min(1,(line-tops[k])/(tops[k+1]-tops[k])));
-        li.style.setProperty("--p",p.toFixed(3));
-      });
+      const line=innerHeight*.55,tops=sys.map(el=>el.getBoundingClientRect().top);
+      let i=0;tops.forEach((t,k)=>{if(t<line)i=k});
       if(i!==cur){
         cur=i;
-        steps.forEach((li,k)=>{li.classList.toggle("done",k<i);li.classList.toggle("cur",k===i)});
+        if(wc)wc.textContent=num(i);
+        items.forEach((li,k)=>{li.classList.toggle("cur",k===i);li.classList.toggle("done",k<i)});
         sys.forEach((el,k)=>el.classList.toggle("on",k===i));
-        subs.forEach((a,k)=>{a.parentElement.classList.toggle("done",k<i);a.parentElement.classList.toggle("cur",k===i)});
       }
-      /* the red line in the side menu's system list: reaches system k's dot when system k becomes current */
-      const pc=i<tops.length-1?Math.max(0,Math.min(1,(line-tops[i])/(tops[i+1]-tops[i]))):0;
-      if(sub)sub.style.setProperty("--wp",(sys.length>1?Math.min(1,(i+(tops[0]<line?pc:0))/(sys.length-1)):1).toFixed(3));
+      if(wbar){   /* the counter line: full once the last system reaches the middle */
+        const n=sys.length,f=i<n-1?Math.max(0,Math.min(1,(line-tops[i])/(tops[i+1]-tops[i]))):0;
+        wbar.style.setProperty("--wp",(n>1?Math.min(1,(i+(tops[0]<line?f:0))/(n-1)):1).toFixed(3));
+      }
     }
-    /* side menu and top bar */
     let s=0;
     secs.forEach((el,k)=>{if(el.getBoundingClientRect().top<innerHeight*.4)s=k});
     if(innerHeight+scrollY>=root.scrollHeight-2)s=secs.length-1;   /* bottom of the page: the last section, even if it is short */
-    const sec=secs[s],inWork=sec.id==="work"&&sys.length;
-    const t=inWork?"sys-"+(cur+1):sec.id,hl=inWork?"work":sec.id;
+    const t=secs[s].id;
     if(t!==target){
       target=t;
-      links.forEach(a=>{if(a.dataset.t===hl)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")});
-      subs.forEach((a,k)=>{if(inWork&&k===cur)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")});
-      if(grp)grp.classList.toggle("open",!!inWork);   /* the system list is open only while you're in Work */
-      if(crumb)crumb.textContent=inWork?`${sec.dataset.spy} / ${P[cur].title}`:sec.dataset.spy;
-      const on=inWork?subs[cur]:links.find(a=>a.dataset.t===hl),nav=document.querySelector(".snav");
-      setTimeout(()=>{   /* keep the lit item visible inside the side menu's own scroll (after the list has opened) */
-        if(!on||!nav||nav.scrollHeight<=nav.clientHeight)return;
-        const r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();
-        if(r.top<n.top+8||r.bottom>n.bottom-8)nav.scrollTo({top:nav.scrollTop+r.top-n.top-n.height/2+r.height/2,behavior:"smooth"});
-      },420);
+      links.forEach(a=>{if(a.dataset.t===t)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")});
     }
   };
   const ask=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
+  ROUTE.spy=()=>{cur=-1;ask()};
   update();
   addEventListener("scroll",ask,{passive:true});
   addEventListener("resize",ask);
 })();
 
-/* Clips and the showreel. They are your own video files (in the clips folder), played with the browser's built-in video player.
-   - A file is only downloaded when its box is about to scroll into view, so the page opens fast.
+/* Clips. They are your own video files (in the clips folder), played with the browser's built-in video player.
+   - The opening plays your clips behind your name, muted, one after another.
+   - A Work clip is only downloaded when it is about to scroll into view, so the page opens fast.
    - Each one plays by itself, muted and on a loop, while it is mostly on screen, and pauses when you scroll away.
-   - Clicking a clip opens the watch view: the same file, big, with sound and controls. Clicking the showreel turns its sound on and off.
+   - The Sound button turns that clip's sound on (and every other clip's off). Scrolling away turns it off again.
+   - Clicking a clip in Work opens that system's page. Watch demo, or a clip on a system page, opens the watch view:
+     the same file, big, with sound and controls.
    - A file that can't be found shows "Clip not found" with its name, so you can see which upload is missing. */
 (()=>{
-  const mediaOn=true;let modalOpen=false;   /* clips always play on their own */
+  let modalOpen=false;
   const boxes=[...document.querySelectorAll(".media[data-src]")],all=[];
-  const fix=src=>src;   /* paths are used as written, relative to this page */
+  const setSound=(c,on)=>{
+    if(on)all.forEach(o=>{if(o!==c&&!o.v.muted)setSound(o,false)});
+    c.v.muted=!on;
+    c.m.classList.toggle("sound",on);
+    const b=c.m.querySelector("[data-snd]");
+    if(b){b.setAttribute("aria-pressed",on);b.querySelector("span").textContent=on?"Sound on":"Sound off"}
+  };
   boxes.forEach(m=>{
-    const v=m.querySelector("video"),c={m,v,vis:false,dead:false,loaded:false,reel:m.classList.contains("reel")};
+    const v=m.querySelector("video"),c={m,v,vis:false,dead:false,loaded:false};
     c.load=()=>{
       if(c.loaded)return;
       c.loaded=true;
-      v.preload=c.reel?"auto":"metadata";
-      v.src=fix(m.dataset.src)+(m.dataset.poster?"":"#t=0.1");   /* #t=0.1 shows the first frame as a picture before it plays */
+      v.preload="metadata";
+      v.src=m.dataset.src+(m.dataset.poster?"":"#t=0.1");   /* #t=0.1 shows the first frame as a picture before it plays */
     };
     c.sync=()=>{
       if(c.dead)return;
       const here=c.vis&&!document.hidden&&!modalOpen;
-      if(c.reel&&!here&&!v.muted)setSound(c,false);   /* leaving the reel always turns its sound off */
-      const want=here&&(mediaOn||(c.reel&&!v.muted));
+      if(!here&&!v.muted)setSound(c,false);   /* leaving a clip always turns its sound off */
+      const want=here&&(!REDUCED||!v.muted);
       if(want){c.load();const pr=v.play();if(pr)pr.catch(()=>{})}
       else if(!v.paused)v.pause();
     };
@@ -850,17 +1827,21 @@ document.addEventListener("click",ev=>{
       c.dead=true;m.classList.add("missing");m.classList.remove("on");
       m.insertAdjacentHTML("beforeend",`<p class="msg"><span>Clip not found<code>${e(m.dataset.src)}</code></span></p>`);
     });
+    m.querySelector("[data-snd]").addEventListener("click",()=>{
+      if(c.dead)return;
+      const on=v.muted;
+      setSound(c,on);
+      if(on){c.vis=true;c.load();const pr=v.play();if(pr)pr.catch(()=>{})}
+      c.sync();
+    });
     all.push(c);
   });
-  const reel=all.find(c=>c.reel);
-  const setSound=(c,on)=>{
-    c.v.muted=!on;
-    c.m.classList.toggle("sound",on);
-    const t=c.m.querySelector(".sndtag span");if(t)t.textContent=on?"Sound on":"Sound off";
-    const b=c.m.querySelector("[data-sound]");if(b)b.setAttribute("aria-label",`Showreel: turn sound ${on?"off":"on"}`);
+  const syncAll=()=>{
+    all.forEach(c=>c.sync());hero.sync();
+    const bg=ROUTE.bg;   /* the clip behind an open system page */
+    if(bg){if(!document.hidden&&!modalOpen&&!REDUCED){const pr=bg.play();if(pr)pr.catch(()=>{})}else if(!bg.paused)bg.pause()}
   };
-  const syncAll=()=>all.forEach(c=>c.sync());
-  /* load each file a little before it scrolls in, play it while mostly visible */
+  ROUTE.sync=()=>syncAll();
   if(typeof IntersectionObserver==="undefined"){all.forEach(c=>{c.vis=true;c.sync()})}
   else{
     const byEl=new Map(all.map(c=>[c.m,c]));
@@ -869,41 +1850,86 @@ document.addEventListener("click",ev=>{
       const c=byEl.get(en.target);
       if(en.intersectionRatio>=.4){c.vis=true;c.sync()}
       else if(en.intersectionRatio<.12){c.vis=false;c.sync()}   /* stop only when nearly gone, so it doesn't flicker */
-    }),{threshold:[0,.12,.4],rootMargin:"-150px 0px 0px 0px"});   /* the top 150px is behind the top bar and systems line */
+    }),{threshold:[0,.12,.4],rootMargin:"-70px 0px 0px 0px"});   /* the top 70px is behind the top bar */
     all.forEach(c=>{near.observe(c.m);seen.observe(c.m)});
   }
-  document.addEventListener("visibilitychange",syncAll);
-  /* clicking the reel: sound on/off (and play it, even with media off) */
-  if(reel){
-    reel.m.querySelector("[data-sound]").addEventListener("click",()=>{
-      if(reel.dead)return;
-      const on=reel.v.muted;
-      setSound(reel,on);
-      if(on){reel.vis=true;reel.load();if(on&&reel.v.paused){const pr=reel.v.play();if(pr)pr.catch(()=>{})}}
-      reel.sync();
+
+  /* ----- The opening's background: plays each clip for SITE.background.seconds, then crossfades to the next. ----- */
+  const hero=(()=>{
+    const sec=document.querySelector(".hero"),vids=[...document.querySelectorAll(".hv")];
+    const api={sync(){},cur:0};
+    if(!vids.length)return api;
+    const LIM=Math.max(2,+(S.background&&S.background.seconds)||8);
+    const ticks=[...document.querySelectorAll("[data-tick]")],title=document.getElementById("now-t");
+    const dead=new Set();let cur=-1,vis=true;
+    const load=k=>{const v=vids[k];if(!v.dataset.ld){v.dataset.ld="1";v.preload="auto";v.src=BGL[k].src+(BGL[k].poster?"":"#t=0.1")}};
+    const alive=from=>{for(let n=0;n<vids.length;n++){const k=(from+n)%vids.length;if(!dead.has(k))return k}return -1};
+    const playing=()=>vis&&!document.hidden&&!modalOpen&&!REDUCED;
+    /* each clip starts at a random moment, leaving enough after it for a full turn (shorter clips start at 0) */
+    const from=[];
+    const randomStart=k=>{
+      const v=vids[k];
+      const seek=()=>{
+        const d=v.duration,span=isFinite(d)&&d>0?Math.max(0,d-LIM-.3):0;
+        from[k]=Math.random()*span;
+        try{v.currentTime=from[k]}catch(_){}
+      };
+      from[k]=0;
+      if(v.readyState>=1)seek();else v.addEventListener("loadedmetadata",()=>{if(cur===k)seek()},{once:true});
+    };
+    const show=k=>{
+      k=alive(k);
+      if(k<0){sec.classList.add("novid");return}
+      const changed=k!==cur;cur=k;api.cur=k;
+      vids.forEach((v,j)=>{v.classList.toggle("on",j===k);if(j!==k&&!v.paused)v.pause()});
+      const v=vids[k];load(k);
+      if(changed||v.ended)randomStart(k);
+      if(title)title.textContent=BGL[k].title||"";
+      ticks.forEach((t,j)=>{t.classList.toggle("cur",j===k);t.style.setProperty("--t",0)});
+      if(playing()){const pr=v.play();if(pr)pr.catch(()=>{})}
+      const nx=alive(k+1);if(nx>=0&&nx!==k)load(nx);   /* get the next one ready so the switch is smooth */
+    };
+    vids.forEach((v,k)=>{
+      v.addEventListener("timeupdate",()=>{
+        if(k!==cur)return;
+        const start=from[k]||0,d=Math.min(LIM,isFinite(v.duration)&&v.duration>0?v.duration-start:LIM),t=v.currentTime-start;
+        if(t<0)return;
+        if(ticks[k])ticks[k].style.setProperty("--t",Math.min(1,t/d).toFixed(3));
+        if(t>=d-.06&&playing())show(k+1);
+      });
+      v.addEventListener("ended",()=>{if(k===cur)show(k+1)});
+      v.addEventListener("error",()=>{if(!v.dataset.ld)return;dead.add(k);if(ticks[k])ticks[k].hidden=true;if(k===cur)show(k+1)});
     });
-  }
+    ticks.forEach((t,j)=>t.addEventListener("click",()=>show(j)));
+    api.sync=()=>{const v=vids[cur];if(!v)return;if(playing()){const pr=v.play();if(pr)pr.catch(()=>{})}else if(!v.paused)v.pause()};
+    if(typeof IntersectionObserver!=="undefined")new IntersectionObserver(es=>{vis=es[es.length-1].isIntersecting;api.sync()},{threshold:.05}).observe(sec);
+    show(0);
+    return api;
+  })();
+  document.addEventListener("visibilitychange",syncAll);
 
   /* ----- Watch view: one dialog; its video is created when it opens and removed when it closes (that also stops the sound). ----- */
   const lb=document.getElementById("lb"),stage=lb.querySelector(".lb-stage"),kind=lb.querySelector(".eyebrow");
-  const openLb=m=>{
-    if(m.classList.contains("missing"))return;
-    if(typeof lb.showModal!=="function"){window.open(m.dataset.src,"_blank","noopener");return}   /* very old browsers: open the file itself */
-    const sec=m.closest(".sys"),tg=sec&&sec.querySelector(".tags");
-    kind.textContent=m.dataset.kind||"";kind.hidden=!m.dataset.kind;
-    lb.querySelector("h3").textContent=m.dataset.title;
-    lb.querySelector(".blurb").textContent=m.dataset.line||"";
-    lb.querySelector(".tags").innerHTML=tg?tg.innerHTML:"";   /* already escaped when the section was built */
-    stage.innerHTML=`<video controls autoplay playsinline${m.dataset.poster?` poster="${e(m.dataset.poster)}"`:""}></video>`;
+  const openLb=d=>{
+    if(typeof lb.showModal!=="function"){window.open(d.src,"_blank","noopener");return}   /* very old browsers: open the file itself */
+    kind.textContent=d.kind||"";kind.hidden=!d.kind;
+    lb.querySelector("h3").textContent=d.title||"";
+    lb.querySelector(".blurb").textContent=d.line||"";
+    lb.querySelector(".tags").innerHTML=d.tags||"";   /* already escaped when the section was built */
+    stage.innerHTML=`<video controls autoplay playsinline${d.poster?` poster="${e(d.poster)}"`:""}></video>`;
     const v=stage.firstElementChild;
-    v.addEventListener("error",()=>{stage.innerHTML=`<div class="lb-msg"><b>This clip couldn’t be played.</b><span>${e(m.dataset.src)}</span></div>`});
-    v.src=m.dataset.src;
+    v.addEventListener("error",()=>{stage.innerHTML=`<div class="lb-msg"><b>This clip couldn’t be played.</b><span>${e(d.src)}</span></div>`});
+    v.src=d.src;
     modalOpen=true;
     document.documentElement.classList.add("lb-open");
-    if(reel)setSound(reel,false);
-    syncAll();   /* pause the clips on the page */
+    syncAll();   /* pause everything on the page */
     lb.showModal();
     const pr=v.play();if(pr)pr.catch(()=>{});
+  };
+  const fromBox=m=>{
+    if(!m||m.classList.contains("missing"))return;
+    const sec=m.closest(".sys,.dp"),tg=sec&&sec.querySelector(".tags");
+    openLb({src:m.dataset.src,title:m.dataset.title,kind:m.dataset.kind,line:m.dataset.line,poster:m.dataset.poster,tags:tg?tg.innerHTML:""});
   };
   lb.addEventListener("close",()=>{
     stage.innerHTML="";
@@ -917,24 +1943,170 @@ document.addEventListener("click",ev=>{
   lb.addEventListener("click",ev=>{if(ev.target===lb&&downOn===lb)lb.close()});
   document.addEventListener("click",ev=>{
     const z=ev.target.closest("[data-open]");
-    if(z){openLb(z.closest(".media"));return}
-    const b=ev.target.closest("[data-play]");   /* the "Watch" links under the clips */
-    if(b){const ms=[...document.getElementById(b.dataset.play).querySelectorAll(".media[data-src]")],m=ms[+(b.dataset.k||0)];if(m)openLb(m)}
+    if(z){fromBox(z.closest(".media"));return}
+    const b=ev.target.closest("[data-play]");   /* the round arrow next to each system */
+    if(b){fromBox(document.getElementById(b.dataset.play).querySelector(".media[data-src]"))}
+  });
+  /* "Watch with sound" in the opening: the clip that is showing right now */
+  const nw=document.getElementById("now-w");
+  if(nw)nw.addEventListener("click",()=>{
+    const b=BGL[hero.cur];if(!b)return;
+    if(b.sys>=0){const m=document.querySelector(`#sys-${b.sys+1} .media[data-src]`);if(m&&!m.classList.contains("missing")){fromBox(m);return}}
+    openLb({src:b.src,title:b.title,line:b.line,poster:b.poster,kind:S.name});
   });
 })();
 
-/* the "Scroll to see my work" cue: only while the page is at the very top */
+/* Review strip: a steady speed whatever the screenshots' sizes, and a missing file hides its card instead of showing a broken picture */
 (()=>{
-  const c=document.getElementById("cue");
-  if(!c)return;
-  const upd=()=>c.classList.toggle("gone",scrollY>60);
-  upd();addEventListener("scroll",upd,{passive:true});
+  const rows=[...document.querySelectorAll(".rv-row")];
+  if(!rows.length)return;
+  const sec=rows[0].closest(".rv");
+  const fit=()=>rows.forEach(row=>{row.style.animationDuration=Math.max(20,row.scrollWidth/2/45).toFixed(1)+"s"});   /* 45 pixels a second */
+  sec.querySelectorAll("img").forEach(img=>{
+    img.addEventListener("load",fit);
+    img.addEventListener("error",()=>{
+      const src=img.getAttribute("src");
+      sec.querySelectorAll("img").forEach(o=>{if(o.getAttribute("src")===src)o.parentElement.classList.add("gone")});
+      rows.forEach(row=>{row.hidden=!row.querySelector("li:not(.gone)")});
+      if(!sec.querySelector("li:not(.gone)"))sec.hidden=true;
+      fit();
+    });
+  });
+  fit();
+})();
+
+/* System pages. #/combat (and so on) hides the main page and shows that system's page; any other address
+   (#work, #contact, #sys-2...) shows the main page again and scrolls to that part. Back and forward work as usual. */
+(()=>{
+  const root=document.documentElement,home=document.getElementById("home"),pages=[...document.querySelectorAll(".dp")];
+  if(!pages.length)return;
+  const baseTitle=document.title;
+  let homeY=0;
+  const jump=y=>scrollTo({top:y,left:0,behavior:"instant"});
+  const route=()=>{
+    const m=location.hash.match(/^#\/([\w-]+)/),pg=m&&document.getElementById("dp-"+m[1]);
+    if(ROUTE.bg){ROUTE.bg.pause();ROUTE.bg=null}
+    if(pg){
+      if(!ROUTE.cur)homeY=scrollY;
+      ROUTE.cur=m[1];
+      home.hidden=true;
+      pages.forEach(x=>x.hidden=x!==pg);
+      jump(0);
+      document.title=`${pg.querySelector(".dp-t").textContent} - ${S.name}`;
+      const v=pg.querySelector(".dp-bg video");
+      if(v){
+        if(!v.dataset.ld){
+          v.dataset.ld="1";
+          v.addEventListener("loadeddata",()=>v.classList.add("on"),{once:true});
+          v.addEventListener("error",()=>v.remove(),{once:true});   /* missing file: the lines behind it show instead */
+          v.preload="auto";v.src=v.dataset.src+(v.poster?"":"#t=0.1");
+        }
+        ROUTE.bg=v;
+      }
+      pg.querySelector(".dp-t").focus({preventScroll:true});
+    }else{
+      const was=ROUTE.cur;
+      ROUTE.cur=null;
+      pages.forEach(x=>x.hidden=true);
+      home.hidden=false;
+      document.title=baseTitle;
+      const el=location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if(el){   /* from a system page: jump straight there (the page was hidden). On the main page: glide there. */
+        const how=was||REDUCED?"instant":"smooth";
+        requestAnimationFrame(()=>el.scrollIntoView({behavior:how}));
+      }
+      else if(was)jump(homeY);
+    }
+    if(ROUTE.sync)ROUTE.sync();
+    if(ROUTE.spy)ROUTE.spy();
+  };
+  addEventListener("hashchange",route);
+  /* "Back to top" on a system page goes to the top of that page, not back to the main page */
+  document.addEventListener("click",ev=>{
+    const q=ev.target.closest("[data-cue]");   /* the bobbing arrow: scroll to the first section under the top part */
+    if(q){const n=q.closest(".dp").querySelector(".dp-sec");if(n)scrollTo({top:n.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h"))||68)-24,behavior:REDUCED?"instant":"smooth"})}
+    const t=ev.target.closest("[data-top]");
+    if(t&&ROUTE.cur){ev.preventDefault();scrollTo({top:0,behavior:REDUCED?"instant":"smooth"})}
+  });
+  route();
+})();
+
+/* The step-by-step diagrams. They walk through the steps on their own (a red line fills under the current step)
+   while on screen, pause while the mouse is over them, and stop for good once a step is clicked. */
+document.querySelectorAll("[data-flow]").forEach(fl=>{
+  const nodes=[...fl.querySelectorAll(".fl-node")],panes=[...fl.querySelectorAll(".fl-pane")];
+  const STEP=6000;   /* milliseconds per step */
+  let cur=0,auto=!REDUCED,vis=false,hover=false,elapsed=0,last=0,raf=0;
+  const set=(k,user)=>{
+    cur=(k+nodes.length)%nodes.length;elapsed=0;
+    nodes.forEach((n,j)=>{n.classList.toggle("cur",j===cur);n.classList.toggle("done",j<cur);n.setAttribute("aria-pressed",j===cur);n.style.setProperty("--t",0)});
+    panes.forEach((p,j)=>p.hidden=j!==cur);
+    if(user){auto=false;fl.classList.add("manual")}
+  };
+  const tick=t=>{
+    raf=0;
+    if(!auto||!vis)return;
+    if(!hover)elapsed+=Math.min(t-last,100);
+    last=t;
+    nodes[cur].style.setProperty("--t",Math.min(1,elapsed/STEP).toFixed(3));
+    if(elapsed>=STEP)set(cur+1,false);
+    raf=requestAnimationFrame(tick);
+  };
+  const go=()=>{if(auto&&vis&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
+  nodes.forEach((n,j)=>n.addEventListener("click",()=>set(j,true)));
+  fl.querySelectorAll("[data-fl]").forEach(b=>b.addEventListener("click",()=>set(cur+ +b.dataset.fl,true)));
+  fl.addEventListener("pointerenter",()=>hover=true);
+  fl.addEventListener("pointerleave",()=>hover=false);
+  if(typeof IntersectionObserver!=="undefined")new IntersectionObserver(es=>{vis=es[es.length-1].isIntersecting;go()},{threshold:.3}).observe(fl);
+  set(0,false);
+});
+
+/* The opening follows the mouse: the background glides toward the pointer, the text drifts a little the other way.
+   Smoothed so it eases into place. Off on touch screens and for reduced-motion visitors. */
+(()=>{
+  const h=document.querySelector(".hero"),AMT=+(S.background&&S.background.mouse);
+  const amt=isFinite(AMT)?AMT:32;
+  if(!h||!amt||REDUCED||!matchMedia("(hover:hover) and (pointer:fine)").matches)return;
+  let x=0,y=0,tx=0,ty=0,busy=false,last=0;
+  const step=t=>{
+    const k=1-Math.exp(-5*Math.min(Math.max((t-last)/1000,0),.05));last=t;
+    x+=(tx-x)*k;y+=(ty-y)*k;
+    h.style.setProperty("--mx",x.toFixed(2)+"px");h.style.setProperty("--my",y.toFixed(2)+"px");
+    if(Math.abs(tx-x)+Math.abs(ty-y)>.05)requestAnimationFrame(step);else busy=false;
+  };
+  const go=()=>{if(!busy){busy=true;last=performance.now();requestAnimationFrame(step)}};
+  addEventListener("pointermove",ev=>{
+    if(ev.pointerType==="touch"||scrollY>innerHeight)return;   /* only while the opening is on screen */
+    tx=(ev.clientX/innerWidth-.5)*2*amt;ty=(ev.clientY/innerHeight-.5)*2*amt*.6;go();
+  },{passive:true});
+  document.documentElement.addEventListener("pointerleave",()=>{tx=ty=0;go()});
+})();
+
+/* 3D tilt: the side of a card under the mouse goes back, the opposite side comes forward.
+   Wide cards tilt a bit less so they don't swing too much. Clips also zoom toward the mouse (CSS: .media.hov video). */
+(()=>{
+  const MAX=isFinite(+S.tilt)?+S.tilt:4;
+  if(!MAX||REDUCED||!matchMedia("(hover:hover) and (pointer:fine)").matches)return;
+  document.querySelectorAll(".tilt").forEach(el=>{
+    let raf=0,px=0,py=0;
+    const apply=()=>{
+      raf=0;
+      const r=el.getBoundingClientRect(),x=Math.min(1,Math.max(0,(px-r.left)/r.width)),y=Math.min(1,Math.max(0,(py-r.top)/r.height));
+      const k=MAX*Math.min(1,Math.sqrt(480/r.width));
+      el.style.setProperty("--ry",((x*2-1)*k).toFixed(2)+"deg");
+      el.style.setProperty("--rx",(-(y*2-1)*k).toFixed(2)+"deg");
+      el.style.setProperty("--ox",(x*100).toFixed(1)+"%");
+      el.style.setProperty("--oy",(y*100).toFixed(1)+"%");
+    };
+    el.addEventListener("pointermove",ev=>{if(ev.pointerType==="touch")return;px=ev.clientX;py=ev.clientY;el.classList.add("hov");if(!raf)raf=requestAnimationFrame(apply)});
+    el.addEventListener("pointerleave",()=>{el.classList.remove("hov");el.style.setProperty("--rx","0deg");el.style.setProperty("--ry","0deg")});
+  });
 })();
 
 /* Among Us crewmate that chases the mouse. Not started on touch screens or for reduced-motion visitors (the CSS hides it too). */
 (()=>{
   const el=document.getElementById("crew");
-  if(!el||!matchMedia("(hover:hover) and (pointer:fine)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  if(!el||!matchMedia("(hover:hover) and (pointer:fine)").matches||REDUCED)return;
   const off=el.offsetWidth/2+6;   // rests just below and right of the pointer so the cursor stays visible
   let x=0,y=0,tx=0,ty=0,seen=false,busy=false,last=0;
   const put=()=>{el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`};
